@@ -1,0 +1,17 @@
+// All site prose lives in this directory, in one place per page, so the
+// content rule (CLAUDE.md: no unmeasured numbers, no claims) and the
+// source-of-truth rule (protocol content transcribed from
+// dicon_serve/docs/API.md) can be reviewed and tested against a single
+// source. Next.js page modules may only export well-known members
+// (default, metadata, ...), so copy cannot live in the page file itself.
+export type Block =
+  | { kind: "paragraph"; text: string }
+  | { kind: "heading"; id: string; text: string }
+  | { kind: "list"; ordered?: boolean; items: readonly string[] }
+  | { kind: "code"; code: string };
+
+export type DocPage = {
+  title: string;
+  lede: string;
+  blocks: readonly Block[];
+};
