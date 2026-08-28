@@ -4,9 +4,10 @@
 
 `speechrelay-docs` is the **documentation site** for SpeechRelay, the
 streaming speech-to-text API. This commit is the scaffold (issue #35 /
-SR-044): a Next.js App Router app with five pages — overview and key
-issuance, quickstart, authentication, streaming, and ordering/bounds/errors —
-plus a shared layout with a nav. Design, deployment, search, and versioning
+SR-044): a Next.js App Router app with seven pages — overview and key
+issuance, quickstart, authentication, streaming, same-instance resume,
+whole-file batch, and ordering/bounds/errors — plus a shared layout with a
+nav. Design, deployment, search, and versioning
 are **explicitly out of scope and not built.** Do not add them
 opportunistically.
 
@@ -21,7 +22,7 @@ references for this repo: nothing is written back to them.
 
 | path                       | what lives there                                                       |
 | -------------------------- | ---------------------------------------------------------------------- |
-| `src/app/`                 | Next.js 16 App Router — layout with nav, five route pages              |
+| `src/app/`                 | Next.js 16 App Router — layout with nav, seven route pages             |
 | `src/components/`          | The shared article renderer (presentation, no prose)                   |
 | `src/lib/content/`         | **All site prose**, one module per page — the only place copy may live |
 | `src/lib/nav.ts`           | The nav items, shared by the layout and the tests                      |

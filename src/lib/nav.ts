@@ -5,5 +5,7 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/quickstart", label: "Quickstart" },
   { href: "/authentication", label: "Authentication" },
   { href: "/streaming", label: "Streaming" },
+  { href: "/resume", label: "Resume" },
+  { href: "/batch", label: "Batch" },
   { href: "/errors", label: "Errors" },
 ];

@@ -6,6 +6,8 @@ import HomePage from "@/app/page";
 import QuickstartPage from "@/app/quickstart/page";
 import AuthenticationPage from "@/app/authentication/page";
 import StreamingPage from "@/app/streaming/page";
+import ResumePage from "@/app/resume/page";
+import BatchPage from "@/app/batch/page";
 import ErrorsPage from "@/app/errors/page";
 import { textOf } from "./helpers/html";
 
@@ -14,6 +16,8 @@ const PAGES: Record<string, ComponentType> = {
   "/quickstart": QuickstartPage,
   "/authentication": AuthenticationPage,
   "/streaming": StreamingPage,
+  "/resume": ResumePage,
+  "/batch": BatchPage,
   "/errors": ErrorsPage,
 };
 

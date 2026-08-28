@@ -6,6 +6,8 @@ import HomePage from "@/app/page";
 import QuickstartPage from "@/app/quickstart/page";
 import AuthenticationPage from "@/app/authentication/page";
 import StreamingPage from "@/app/streaming/page";
+import ResumePage from "@/app/resume/page";
+import BatchPage from "@/app/batch/page";
 import ErrorsPage from "@/app/errors/page";
 import { DOC_PAGES } from "@/lib/content";
 import { NAV_ITEMS } from "@/lib/nav";
@@ -16,6 +18,8 @@ const PAGE_BY_HREF: Record<string, ComponentType> = {
   "/quickstart": QuickstartPage,
   "/authentication": AuthenticationPage,
   "/streaming": StreamingPage,
+  "/resume": ResumePage,
+  "/batch": BatchPage,
   "/errors": ErrorsPage,
 };
 
@@ -51,13 +55,15 @@ describe("navigation", () => {
     }
   });
 
-  it("nav, page modules and content modules agree on exactly the five routes", () => {
+  it("nav, page modules and content modules agree on exactly the seven routes", () => {
     const navHrefs = NAV_ITEMS.map((item) => item.href).sort();
     expect(navHrefs).toEqual([
       "/",
       "/authentication",
+      "/batch",
       "/errors",
       "/quickstart",
+      "/resume",
       "/streaming",
     ]);
     expect(Object.keys(PAGE_BY_HREF).sort()).toEqual(navHrefs);
