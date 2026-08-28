@@ -33,6 +33,8 @@ export const HOME: DocPage = {
         "Quickstart — the shortest path to a first transcript.",
         "Authentication — how the credential is configured, checked and rotated, and how failures surface.",
         "Streaming — the production create-and-stream path and the stream protocol.",
+        "Resume — reattaching a dropped client to the same worker instance.",
+        "Batch — whole-file compatibility for a WAV body in one request.",
         "Ordering, bounds and errors — delivery semantics, retryability and limits.",
       ],
     },
