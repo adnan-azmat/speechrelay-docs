@@ -63,21 +63,43 @@ describe("quickstart page", () => {
 });
 
 describe("authentication page", () => {
-  it("documents both credential sources and the comparison", () => {
-    const text = textOf(renderToStaticMarkup(<AuthenticationPage />));
-    expect(text).toContain("DICON_AUTH_HEADER_FILE");
-    expect(text).toContain("DICON_AUTH_HEADER");
+  it("documents the bearer credential and the issued key form", () => {
+    const html = renderToStaticMarkup(<AuthenticationPage />);
+    const text = textOf(html);
+    expect(text).toContain("Authorization");
     expect(text).toContain("constant time");
-    expect(text).toContain("one credential per line");
+    expect(html).toContain("srk_&lt;16&gt;_&lt;32&gt;");
+    expect(text).toContain("abcdefghijklmnopqrstuvwxyz234567");
+    expect(text).toContain("exactly once");
+    expect(text).toContain("never recoverable");
+    expect(text).toContain("salted SHA-256");
   });
 
-  it("states what stays open and how failures surface", () => {
+  it("makes the 401-versus-403 distinction impossible to miss", () => {
     const text = textOf(renderToStaticMarkup(<AuthenticationPage />));
-    expect(text).toContain("/health");
-    expect(text).toContain("/ready");
-    expect(text).toContain("stay unauthenticated");
+    expect(text).toContain("we do not accept this credential");
+    expect(text).toContain("we accept it but it may not do this");
     expect(text).toContain("401");
-    expect(text).toContain("upgrade request");
+    expect(text).toContain("403");
+  });
+
+  it("documents scopes, expiry and honest revocation timing", () => {
+    const text = textOf(renderToStaticMarkup(<AuthenticationPage />));
+    expect(text).toContain("empty scope set means unrestricted");
+    expect(text).toContain("asr");
+    expect(text).toContain("admin");
+    expect(text).toContain("fresh clock");
+    expect(text).toContain("Revocation is not instant");
+  });
+
+  it("documents the browser credential seam and its cost", () => {
+    const html = renderToStaticMarkup(<AuthenticationPage />);
+    const text = textOf(html);
+    expect(text).toContain("Sec-WebSocket-Protocol");
+    expect(html).toContain("bearer.&lt;token&gt;");
+    expect(text).toContain("never echoes the credential back");
+    expect(text).toContain("logs full request headers");
+    expect(text).toContain("real HTTP response");
   });
 });
 

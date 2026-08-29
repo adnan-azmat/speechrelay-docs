@@ -2,84 +2,94 @@ import type { DocPage } from "./blocks";
 
 export const AUTHENTICATION: DocPage = {
   title: "Authentication",
-  lede: "How the shared credential is configured, checked and rotated, and how failures surface.",
+  lede: "The bearer credential every request carries: issued keys, scopes, expiry, revocation, and the browser WebSocket seam.",
   blocks: [
+    { kind: "heading", id: "the-credential", text: "The credential" },
     {
-      kind: "heading",
-      id: "how-credentials-are-configured",
-      text: "How credentials are configured",
+      kind: "paragraph",
+      text: "The API accepts a bearer credential in the `Authorization` header. The server compares the whole header in constant time. A missing or wrong credential is `401`.",
+    },
+    {
+      kind: "code",
+      code: "Authorization: Bearer <token>",
+    },
+    { kind: "heading", id: "issued-keys", text: "Issued keys" },
+    {
+      kind: "paragraph",
+      text: "Tokens have the fixed form `srk_<16>_<32>`: a 16-character key id and a 32-character secret, both drawn from the alphabet `abcdefghijklmnopqrstuvwxyz234567`.",
+    },
+    {
+      kind: "code",
+      code: "srk_aaaaaaaaaaaaaaaa_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     },
     {
       kind: "paragraph",
-      text: "`DICON_AUTH_HEADER_FILE` (deployed) or `DICON_AUTH_HEADER` (development) configures the accepted credentials, compared in constant time against the whole `Authorization` header value. Setting both is refused.",
+      text: "The plaintext token is shown exactly once at issuance and is never recoverable. If it is lost, issue a new one and revoke the old. The server stores only a salted SHA-256 verifier.",
     },
-    { kind: "heading", id: "rotation", text: "Rotation" },
+    { kind: "heading", id: "scopes", text: "Scopes" },
     {
       kind: "paragraph",
-      text: "The file holds one credential per line and every line is accepted, so a credential can be rotated with no authorization failures; each entry is validated exactly as the single value is, and every entry is compared on every request without short-circuiting, so response time does not reveal which one matched. An empty or all-blank file is no credential.",
+      text: "A key carries scopes. An empty scope set means unrestricted; that is the deliberate default, so keys issued before scopes existed keep working. The two scopes in use:",
     },
     {
-      kind: "heading",
-      id: "what-the-credential-protects",
-      text: "What the credential protects",
-    },
-    {
-      kind: "paragraph",
-      text: "When a credential is configured, session, transcription, metadata, metrics, drain and both WebSocket routes require that exact value; `/health` and `/ready` stay unauthenticated so platform probes keep working. No token or audio is logged. The example client reads its credential from `DICON_AUTHORIZATION` so a secret does not appear in process arguments or shell history.",
-    },
-    {
-      kind: "heading",
-      id: "credential-requirements",
-      text: "Credential requirements",
+      kind: "list",
+      items: [
+        "`asr` — creating a session, streaming to it, and transcribing.",
+        "`admin` — metadata, metrics and drain.",
+      ],
     },
     {
       kind: "paragraph",
-      text: "The credential is validated at startup: at least 16 characters after an optional scheme word such as `Bearer ` (nothing rate-limits a failed authorization), and ASCII, without control characters or surrounding whitespace — a value outside that set could never be presented, and the worker would reject every caller while looking correctly configured. It is a length floor, not an entropy check.",
+      text: "A valid credential presented for an operation outside its scopes is `403`.",
     },
-    { kind: "heading", id: "bind-safety", text: "Bind safety" },
+    { kind: "heading", id: "401-versus-403", text: "401 versus 403" },
     {
-      kind: "paragraph",
-      text: "The bind default is `127.0.0.1`, and a worker refuses to start when `DICON_HOST` is not a loopback address while no credential is configured. `DICON_AUTH_DISABLED=1` opts out of that check deliberately, for local development; a worker started that way logs an `error`-level `auth.disabled_on_routable_bind` event every start.",
-    },
-    {
-      kind: "paragraph",
-      text: "This is one shared credential per fleet: delivery (Key Vault to `/etc/dicon/credential` to `DICON_AUTH_HEADER_FILE`) and rotation are defined, but issuance, per-project scoping and revocation do not exist yet.",
-    },
-    {
-      kind: "heading",
-      id: "reading-the-posture",
-      text: "Reading the posture",
+      kind: "code",
+      code: "401  we do not accept this credential      missing, wrong or expired\n403  we accept it but it may not do this   valid, but outside its scopes",
     },
     {
       kind: "paragraph",
-      text: "`/v1/metadata` reports the posture as a boolean `auth_configured`, and `/metrics` exports the same fact as the `dicon_auth_configured` gauge (`1` configured, `0` open). Both are protected by the credential when one is set, so the informative case — `false`/`0`, meaning every route is open — is readable by whoever can reach the worker at all.",
+      text: "A credential that is missing, wrong or expired is `401`. The same status meets a key whose expiry has passed. A valid credential that asks for an operation its scopes do not cover is `403`.",
     },
-    {
-      kind: "heading",
-      id: "failed-authentication",
-      text: "Failed authentication",
-    },
+    { kind: "heading", id: "expiry", text: "Expiry" },
     {
       kind: "paragraph",
-      text: "An unauthorized HTTP request returns `401` with the usual error envelope. An unauthorized WebSocket handshake is refused at the HTTP level: the server answers the upgrade request with `401` and the same JSON envelope instead of upgrading, so the connection never opens. That is a handshake response, not a WebSocket close code. Treat a `401` (or a `403` from an older build) on the upgrade as an auth failure.",
+      text: "A key may carry an expiry. Expiry is checked on every verification against a fresh clock, so an expired key stops working within the verification cache window rather than at some cached moment. An expired key is `401`.",
+    },
+    { kind: "heading", id: "revocation", text: "Revocation" },
+    {
+      kind: "paragraph",
+      text: "Revocation is not instant. A revoked key stops working within the verification cache TTL plus storage propagation, not at the moment it is revoked.",
     },
     {
       kind: "heading",
-      id: "routes-that-are-not-served",
-      text: "Routes that are not served",
+      id: "browser-credentials",
+      text: "Browser credentials",
     },
     {
       kind: "paragraph",
-      text: "`/docs`, `/redoc`, `/openapi.json` and `/docs/oauth2-redirect` are not served (`404`): FastAPI serves them unauthenticated by construction and they publish the whole route surface, the admin route included.",
-    },
-    { kind: "heading", id: "the-drain-hook", text: "The drain hook" },
-    {
-      kind: "paragraph",
-      text: "`POST /v1/admin/drain` is the process-local shutdown hook. It immediately removes the worker from readiness, rejects new sessions, waits up to `DICON_DRAIN_TIMEOUT_SECONDS` for active sessions, and then cancels any that remain. When a credential is configured it is required from every origin, loopback included; with none configured, only a genuine loopback peer may drain. The server ignores `X-Forwarded-For` unless `DICON_FORWARDED_ALLOW_IPS` names who may set it. Do not expose this endpoint directly to the public Internet.",
+      text: "A browser cannot set an `Authorization` header on a WebSocket. Both WebSocket routes therefore also accept the credential inside the `Sec-WebSocket-Protocol` header, as `bearer.<token>` alongside the required `dicon.v1`:",
     },
     {
+      kind: "code",
+      code: 'const socket = new WebSocket(url, ["dicon.v1", `bearer.${token}`]);',
+    },
+    {
       kind: "paragraph",
-      text: "An intentional drain is announced: every live session receives one `drain.notice` event when draining starts, and when the drain ends a live session's WebSocket is closed with a real close frame — `1001` Going Away, reason `server draining`. Only the intentional path closes cleanly: a SIGKILL, a host that disappears or a network partition cannot deliver a close frame, and instance replacement is not transparent to clients.",
+      text: "When both forms are present, the `Authorization` header wins. The server selects the `dicon.v1` subprotocol and never echoes the credential back.",
+    },
+    {
+      kind: "paragraph",
+      text: "The cost, stated plainly: this is a handshake request header. It is better than putting the token in a URL, but an intermediary that logs full request headers will capture it.",
+    },
+    {
+      kind: "heading",
+      id: "handshake-failures",
+      text: "Handshake failures",
+    },
+    {
+      kind: "paragraph",
+      text: "A `401` on a WebSocket upgrade is a real HTTP response; the connection never opens. Your client should handle it as an authentication failure.",
     },
   ],
 };
