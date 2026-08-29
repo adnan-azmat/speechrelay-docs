@@ -16,7 +16,7 @@ export const HOME: DocPage = {
     { kind: "heading", id: "getting-a-key", text: "Getting a key" },
     {
       kind: "paragraph",
-      text: "Authentication today is one shared credential per fleet. The operator provisions it — in a deployment it is delivered to the worker as a credential file — and it can be rotated without causing authorization failures. Self-service issuance, per-project scoping and revocation do not exist yet: until they do, a key is provisioned by whoever runs the fleet, not created by you.",
+      text: "Authentication comes in two forms. An operator can configure one shared credential for a whole fleet, delivered to the worker as a credential file and rotatable without causing authorization failures. Issued keys are the per-customer form: each one carries scopes, an optional expiry and the project it is attributed to, and each can be revoked. Revocation is not instant — it takes effect within the verification cache window plus storage propagation.",
     },
     {
       kind: "paragraph",
