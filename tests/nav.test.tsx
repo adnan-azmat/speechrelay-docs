@@ -9,6 +9,7 @@ import StreamingPage from "@/app/streaming/page";
 import ResumePage from "@/app/resume/page";
 import BatchPage from "@/app/batch/page";
 import ErrorsPage from "@/app/errors/page";
+import LimitsPage from "@/app/limits/page";
 import { DOC_PAGES } from "@/lib/content";
 import { NAV_ITEMS } from "@/lib/nav";
 import { textOf } from "./helpers/html";
@@ -21,6 +22,7 @@ const PAGE_BY_HREF: Record<string, ComponentType> = {
   "/resume": ResumePage,
   "/batch": BatchPage,
   "/errors": ErrorsPage,
+  "/limits": LimitsPage,
 };
 
 describe("navigation", () => {
@@ -55,13 +57,14 @@ describe("navigation", () => {
     }
   });
 
-  it("nav, page modules and content modules agree on exactly the seven routes", () => {
+  it("nav, page modules and content modules agree on exactly the eight routes", () => {
     const navHrefs = NAV_ITEMS.map((item) => item.href).sort();
     expect(navHrefs).toEqual([
       "/",
       "/authentication",
       "/batch",
       "/errors",
+      "/limits",
       "/quickstart",
       "/resume",
       "/streaming",

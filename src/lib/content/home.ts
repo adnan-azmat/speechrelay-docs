@@ -36,6 +36,7 @@ export const HOME: DocPage = {
         "Resume — reattaching a dropped client to the same worker instance.",
         "Batch — whole-file compatibility for a WAV body in one request.",
         "Ordering, bounds and errors — delivery semantics, retryability and limits.",
+        "Limits — the bounds a session is admitted and held under, and what the service does when one is reached.",
       ],
     },
   ],

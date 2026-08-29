@@ -38,7 +38,7 @@ export const ERRORS: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "Transport message size and ping bounds, and the service audio, enrollment, idle, queue, session, Sortformer-session and ASR-row limits, are configured independently.",
+      text: "Transport and service bounds are configured independently; the limits page states the shipped defaults.",
     },
     {
       kind: "paragraph",

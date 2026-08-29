@@ -5,6 +5,7 @@ import QuickstartPage from "@/app/quickstart/page";
 import AuthenticationPage from "@/app/authentication/page";
 import StreamingPage from "@/app/streaming/page";
 import ErrorsPage from "@/app/errors/page";
+import LimitsPage from "@/app/limits/page";
 import { QUICKSTART } from "@/lib/content";
 import { textOf } from "./helpers/html";
 
@@ -147,5 +148,21 @@ describe("errors page", () => {
     expect(text).toContain("retryable");
     expect(text).toContain("validation and internal failures are not");
     expect(text).toContain("filesystem/model internals");
+  });
+});
+
+describe("limits page", () => {
+  it("states the shipped session bounds and quota behaviour", () => {
+    const text = textOf(renderToStaticMarkup(<LimitsPage />));
+    expect(text).toContain("DICON_MAX_AUDIO_SECONDS");
+    expect(text).toContain("3600");
+    expect(text).toContain("DICON_MAX_ENROLLMENT_SECONDS");
+    expect(text).toContain("quota_exhausted");
+    // Guard against re-introducing DICON_MAX_PENDING_EVENTS: the config
+    // field exists but no such environment variable is wired in
+    // dicon_serve/service/server.py, so naming it would send an operator
+    // to a knob that does nothing.
+    expect(text).not.toContain("DICON_MAX_PENDING_EVENTS");
+    expect(text).toContain("A key with no quota set is unlimited, not zero.");
   });
 });
