@@ -9,4 +9,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/batch", label: "Batch" },
   { href: "/errors", label: "Errors" },
   { href: "/limits", label: "Limits" },
+  { href: "/pricing", label: "Pricing" },
+  { href: "/retention", label: "Data retention" },
 ];
