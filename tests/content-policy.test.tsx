@@ -9,6 +9,7 @@ import StreamingPage from "@/app/streaming/page";
 import ResumePage from "@/app/resume/page";
 import BatchPage from "@/app/batch/page";
 import ErrorsPage from "@/app/errors/page";
+import LimitsPage from "@/app/limits/page";
 import { textOf } from "./helpers/html";
 
 const PAGES: Record<string, ComponentType> = {
@@ -19,6 +20,7 @@ const PAGES: Record<string, ComponentType> = {
   "/resume": ResumePage,
   "/batch": BatchPage,
   "/errors": ErrorsPage,
+  "/limits": LimitsPage,
 };
 
 const renderedPages: ReadonlyArray<readonly [string, string]> = [
