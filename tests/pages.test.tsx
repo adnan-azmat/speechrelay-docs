@@ -14,8 +14,8 @@ describe("home page", () => {
     expect(text).toContain("SpeechRelay");
     expect(text).toContain("mt_asr");
     expect(text).toContain("ts_asr");
-    expect(text).toContain("one shared credential per fleet");
-    expect(text).toContain("do not exist yet");
+    expect(text).toContain("one shared credential for a whole fleet");
+    expect(text).toContain("can be revoked");
   });
 
   it("indexes the four documentation pages", () => {
