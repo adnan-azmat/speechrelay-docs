@@ -2,19 +2,28 @@ import type { DocPage } from "./blocks";
 
 export const PRICING: DocPage = {
   title: "Pricing",
-  lede: "What a session costs, how it is counted, and how quotas are applied.",
+  lede: "Planned API pricing and playground access.",
   blocks: [
     {
       kind: "paragraph",
-      text: "$0.90 per audio-hour, USD, flat — one price for every speaker count up to four.",
+      text: "API access is not open yet. It is opening gradually; join the waitlist.",
     },
     {
       kind: "paragraph",
-      text: "Billing is on audio processed, not audio submitted. The meter is cumulative audio seconds per session, never a delta.",
+      text: "The planned API price is $0.90 USD per audio-hour, billed on audio processed. One price covers every speaker count up to 4.",
     },
     {
       kind: "paragraph",
-      text: "One price covers every speaker count up to four, because production runs four 4-core workers per 16-core VM and on a 4-core worker a 4-speaker session and a 2-speaker session occupy one worker for the same wall-clock time.",
+      text: "The playground is free for recordings with up to 2 speakers.",
+    },
+    {
+      kind: "heading",
+      id: "four-speaker-upgrade",
+      text: "Four-speaker upgrade",
+    },
+    {
+      kind: "paragraph",
+      text: "A paid upgrade for playground sessions with up to 4 speakers is being built and is not available yet.",
     },
     {
       kind: "heading",
@@ -23,20 +32,15 @@ export const PRICING: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "A key may carry an audio-second quota. A quota of null means unlimited, not zero — an absent quota does not mean an exhausted one.",
+      text: "Billing is on audio processed, not audio submitted. The meter is cumulative audio seconds per session, never a delta.",
+    },
+    {
+      kind: "paragraph",
+      text: "A key may carry an audio-second quota. A quota of null means unlimited, not zero \u2014 an absent quota does not mean an exhausted one.",
     },
     {
       kind: "paragraph",
       text: "The quota is soft: it is checked when a session is admitted and written back when the session ends, so a session already running is not interrupted.",
-    },
-    {
-      kind: "heading",
-      id: "playground",
-      text: "Playground",
-    },
-    {
-      kind: "paragraph",
-      text: "The playground is free and is limited to 2 speakers per recording; use the API for up to 4.",
     },
     {
       kind: "paragraph",

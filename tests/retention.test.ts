@@ -59,6 +59,53 @@ describe("pricing page", () => {
     expect(text).toContain("unlimited");
     expect(text).toContain("soft");
   });
+
+  it("states the meter is cumulative, never a delta", () => {
+    const text = pageText("/pricing").toLowerCase();
+    expect(text).toContain("cumulative");
+    expect(text).toContain("never a delta");
+  });
+
+  it("keeps the prices-may-change disclaimer", () => {
+    expect(pageText("/pricing").toLowerCase()).toContain("prices may change");
+  });
+
+  it("keeps API access on the waitlist in each API document", () => {
+    for (const route of ["/pricing", "/limits", "/quickstart"]) {
+      const text = pageText(route).toLowerCase();
+      expect(text, route).toContain("api access is not open yet");
+      expect(text, route).toContain("waitlist");
+    }
+  });
+
+  it("describes the playground as free for up to 2 speakers", () => {
+    const text = pageText("/pricing").toLowerCase();
+    expect(text).toContain("playground is free");
+    expect(text).toContain("up to 2 speakers");
+  });
+
+  it("describes the four-speaker upgrade without a price", () => {
+    const page = DOC_PAGES["/pricing"]!;
+    const upgrade = page.blocks.find(
+      (block) =>
+        block.kind === "paragraph" &&
+        block.text.toLowerCase().includes("paid upgrade"),
+    );
+    expect(upgrade).toBeDefined();
+    expect(
+      upgrade?.kind === "paragraph" && upgrade.text.toLowerCase(),
+    ).toContain("not available yet");
+    expect(upgrade?.kind === "paragraph" && upgrade.text).not.toMatch(
+      /\$|USD|audio-hour|0\.90/i,
+    );
+  });
+
+  it("keeps API key creation out of the currently accessible documentation", () => {
+    const text = ["/pricing", "/limits", "/quickstart"]
+      .map(pageText)
+      .join("\n");
+    expect(text).not.toMatch(/\b(?:create|obtain|get)\b.{0,20}\bAPI key\b/i);
+  });
 });
 
 describe("retention page", () => {
@@ -88,6 +135,16 @@ describe("retention page", () => {
     expect(text).toContain(NOT_YET_AVAILABLE);
     const rendered = textOf(renderToStaticMarkup(createElement(RetentionPage)));
     expect(rendered).toContain(NOT_YET_AVAILABLE);
+  });
+
+  it("keeps the load-bearing retention sentence exactly unchanged", () => {
+    const page = DOC_PAGES["/retention"]!;
+    expect(
+      page.blocks.some(
+        (block) =>
+          block.kind === "paragraph" && block.text === NOT_YET_AVAILABLE,
+      ),
+    ).toBe(true);
   });
 
   it("states usage records are kept and contain no audio or transcript text", () => {
