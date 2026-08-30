@@ -15,7 +15,7 @@ export const RETENTION: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "Playground: storage ON by default, retained 7 days, then deleted automatically.",
+      text: "Playground: storage ON by default, retained 24 hours, then deleted automatically.",
     },
     {
       kind: "heading",
@@ -24,7 +24,7 @@ export const RETENTION: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "API: storage OFF by default, opt-in per project. When enabled, audio and transcripts are retained 30 days, then deleted automatically.",
+      text: "API: storage OFF by default, opt-in per project. When enabled, audio and transcripts are retained 7 days, then deleted automatically.",
     },
     {
       kind: "heading",

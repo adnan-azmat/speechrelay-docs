@@ -62,10 +62,10 @@ describe("pricing page", () => {
 });
 
 describe("retention page", () => {
-  it("contains 7 days and 30 days", () => {
+  it("contains 24 hours and 7 days", () => {
     const text = pageText("/retention");
+    expect(text).toContain("24 hours");
     expect(text).toContain("7 days");
-    expect(text).toContain("30 days");
   });
 
   it("states storage is on by default for the playground and off by default for the API", () => {
