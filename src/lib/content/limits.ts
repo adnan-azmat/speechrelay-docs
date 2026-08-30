@@ -5,6 +5,10 @@ export const LIMITS: DocPage = {
   lede: "The bounds a session is admitted and held under, and what the service does when one is reached.",
   blocks: [
     {
+      kind: "paragraph",
+      text: "API access is not open yet. It is opening gradually; join the waitlist.",
+    },
+    {
       kind: "heading",
       id: "audio-format",
       text: "Audio format",

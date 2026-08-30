@@ -4,6 +4,10 @@ export const QUICKSTART: DocPage = {
   title: "Quickstart",
   lede: "The shortest path to a first transcript: one WebSocket connection in multi-talker mode.",
   blocks: [
+    {
+      kind: "paragraph",
+      text: "API access is not open yet. It is opening gradually; join the waitlist.",
+    },
     { kind: "heading", id: "steps", text: "Steps" },
     {
       kind: "list",
