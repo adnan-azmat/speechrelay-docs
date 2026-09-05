@@ -1,0 +1,21 @@
+{
+  "schema": 1,
+  "repo": {
+    "name": "speechrelay-docs",
+    "role": "Documentation site for SpeechRelay: protocol prose transcribed from the single source of truth `dicon_serve/docs/API.md`. Never invent protocol; never publish an unmeasured number."
+  },
+  "default_branch": "main",
+  "toolchain": {
+    "node": "24.3.0",
+    "package_manager": "pnpm@10.15.0"
+  },
+  "checks": {
+    "format": "pnpm format:check",
+    "lint": "pnpm lint",
+    "typecheck": "pnpm typecheck",
+    "test": "pnpm test",
+    "build": "pnpm build"
+  },
+  "central_queue": "https://github.com/adnan-azmat/speechrelay/issues",
+  "env": []
+}
