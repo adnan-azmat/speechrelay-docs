@@ -1,6 +1,9 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { NAV_ITEMS } from "@/lib/nav";
+import { SiteFooter, SiteHeader } from "@/design/site-chrome";
+import "@/design/tokens.css";
+import "@/design/base.css";
 
 export const metadata: Metadata = {
   title: "SpeechRelay Docs",
@@ -14,22 +17,22 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
-        <header>
-          <p>SpeechRelay Docs</p>
-          <nav aria-label="Documentation">
-            <ul>
-              {NAV_ITEMS.map((item) => (
-                <li key={item.href}>
-                  <a href={item.href}>{item.label}</a>
-                </li>
-              ))}
-            </ul>
-          </nav>
-        </header>
-        <main>{children}</main>
-        <footer>
-          <p>Protocol content reflects SpeechRelay API protocol v1.</p>
-        </footer>
+        <SiteHeader
+          current="docs"
+          secondaryNav={
+            <nav aria-label="Documentation">
+              <ul>
+                {NAV_ITEMS.map((item) => (
+                  <li key={item.href}>
+                    <a href={item.href}>{item.label}</a>
+                  </li>
+                ))}
+              </ul>
+            </nav>
+          }
+        />
+        <main id="main">{children}</main>
+        <SiteFooter />
       </body>
     </html>
   );

@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Block, DocPage } from "@/lib/content/blocks";
+import styles from "./article.module.css";
 
 // Prose may mark inline code with backticks; this renderer turns `code`
 // segments into <code> elements. The prose itself stays in src/lib/content.
@@ -38,7 +39,7 @@ function BlockView({ block }: { block: Block }) {
 
 export function Article({ page }: { page: DocPage }) {
   return (
-    <article>
+    <article className={styles.article}>
       <h1>{page.title}</h1>
       <p>{page.lede}</p>
       {page.blocks.map((block, index) => (

@@ -8,6 +8,20 @@ import ErrorsPage from "@/app/errors/page";
 import LimitsPage from "@/app/limits/page";
 import { QUICKSTART } from "@/lib/content";
 import { textOf } from "./helpers/html";
+import RootLayout from "@/app/layout";
+
+describe("application layout", () => {
+  it("uses the shared header in the application layout", () => {
+    const html = renderToStaticMarkup(
+      <RootLayout>
+        <h1>Page</h1>
+      </RootLayout>,
+    );
+    expect(html).toContain('aria-label="Site"');
+    expect(html).toContain('href="#main"');
+    expect(html).toContain('<main id="main">');
+  });
+});
 
 describe("home page", () => {
   it("names the product, both modes, and the key situation", () => {
