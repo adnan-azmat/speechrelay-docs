@@ -124,8 +124,18 @@ every absolute URL.
 5. **This is a static documentation site.** No database, no auth, no
    environment variables, no server-side state. If a change needs any of those,
    the change is wrong for this repository.
-6. **`src/design/` is vendored byte-for-byte across the five front ends.** Read
-   `src/design/README.md` before changing anything in it.
+6. **Shared front-end files are vendored from `speechrelay-www`; never edit
+   them here.** `src/design/`, `scripts/session-doctor.mjs`,
+   `scripts/check-text-hygiene.mjs` and `scripts/vendor-pin.mjs` are copies
+   pinned to a supplier commit in `src/design/manifest.json` and
+   `scripts/vendored.json`. Change them in `speechrelay-www`, commit there, then
+   update the copies here. The offline test only proves the copies match their
+   own pins; comparing with the supplier needs its checkout:
+
+   ```bash
+   node scripts/vendor-pin.mjs check --supplier ../speechrelay-www
+   node scripts/vendor-pin.mjs update --supplier ../speechrelay-www
+   ```
 
 ## Repo layout
 
