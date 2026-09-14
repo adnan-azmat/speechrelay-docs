@@ -10,7 +10,7 @@ protocol: where API.md is silent, the site is silent. This site publishes no
 unmeasured numbers — no performance, accuracy, latency, capacity, throughput,
 speed, price or comparison claims — and it runs no analytics or trackers,
 loads no third-party scripts, and makes no external network calls. See
-`CLAUDE.md` for the full content rule.
+`AGENTS.md` for the full content rule.
 
 ## Prerequisites
 

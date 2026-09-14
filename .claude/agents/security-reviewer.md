@@ -73,7 +73,7 @@ leaked secrets — and published claims.
 
 ## Authoritative files
 
-`CLAUDE.md` (the content rule lives here) · `tests/content-policy.test.tsx`
+`AGENTS.md` (the content rule lives here) · `tests/content-policy.test.tsx`
 for what is currently enforced · `src/lib/content/` for all published prose ·
 `.github/workflows/ci.yml` for what CI may and may not do · `package.json`
 and `pnpm-lock.yaml` for the supply chain.
