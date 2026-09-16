@@ -7,11 +7,16 @@ export const HOME: DocPage = {
     { kind: "heading", id: "what-it-does", text: "What it does" },
     {
       kind: "paragraph",
-      text: "You open one bidirectional WebSocket stream per session, send audio as it is captured, and receive transcript events as they are produced. Two modes are offered: `mt_asr` transcribes several talkers in one conversation and tells them apart, and `ts_asr` follows one enrolled target speaker.",
+      text: "You open one bidirectional WebSocket stream per session, send audio as it is captured, and receive transcript events as they are produced. The protocol defines two modes: `mt_asr` transcribes several talkers in one conversation and tells them apart, and `ts_asr` follows one enrolled target speaker.",
     },
     {
       kind: "paragraph",
       text: "The service exposes `/health`, `/ready`, `/metrics`, `/v1/metadata`, session creation, the bidirectional WebSocket stream, and a whole-file compatibility endpoint.",
+    },
+    { kind: "heading", id: "availability", text: "Availability" },
+    {
+      kind: "paragraph",
+      text: "These pages document the protocol; they are not an offer of open access. API access is not open yet, and the free playground has limited availability. Without API access, the playground is the way to get a transcript: it runs `mt_asr` with up to 2 speakers per recording. `ts_asr` and speaker counts above 2 are documented here but are not available in the playground yet.",
     },
     { kind: "heading", id: "getting-a-key", text: "Getting a key" },
     {
@@ -37,6 +42,7 @@ export const HOME: DocPage = {
         "Batch — whole-file compatibility for a WAV body in one request.",
         "Ordering, bounds and errors — delivery semantics, retryability and limits.",
         "Limits — the bounds a session is admitted and held under, and what the service does when one is reached.",
+        "Pricing — what the free playground offers and how to join the API waitlist.",
       ],
     },
   ],
