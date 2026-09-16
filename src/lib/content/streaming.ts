@@ -21,6 +21,15 @@ export const STREAMING: DocPage = {
       kind: "paragraph",
       text: "The server replies with `session.accepted`, including stable session and request IDs and the initial lifecycle state. Creation and all mutable streaming state share one connection, so a multi-worker load balancer needs no affinity between an HTTP request and a later WebSocket handshake. This is the production and example-client path; the legacy per-session route `/v1/sessions/{session_id}/stream` also exists.",
     },
+    { kind: "heading", id: "session-ownership", text: "Session ownership" },
+    {
+      kind: "paragraph",
+      text: "On the legacy per-session route, a session identifier is a correlation identifier, not a bearer token: the caller must be the same principal — the same credential or issued key — that created the session, on both the initial attach and the resume path.",
+    },
+    {
+      kind: "paragraph",
+      text: "A refused attach closes `4409` with the reason `unknown or already connected session`. That one response covers a session that does not exist, one that belongs to another principal, and one that is already attached, and the code and reason are identical in all three, so the endpoint cannot be used to enumerate live session ids.",
+    },
     { kind: "heading", id: "message-fields", text: "Message fields" },
     {
       kind: "list",

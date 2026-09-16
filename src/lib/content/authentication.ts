@@ -29,7 +29,7 @@ export const AUTHENTICATION: DocPage = {
     { kind: "heading", id: "scopes", text: "Scopes" },
     {
       kind: "paragraph",
-      text: "A key carries scopes. An empty scope set means unrestricted; that is the deliberate default, so keys issued before scopes existed keep working. The two scopes in use:",
+      text: "A key carries scopes. An empty scope set means unrestricted; that is the deliberate default, so keys issued before scopes existed keep working. Two route scopes control what a key may do:",
     },
     {
       kind: "list",
@@ -38,9 +38,18 @@ export const AUTHENTICATION: DocPage = {
         "`admin` — metadata, metrics and drain.",
       ],
     },
+    { kind: "heading", id: "entitlement-scopes", text: "Entitlement scopes" },
     {
       kind: "paragraph",
-      text: "A valid credential presented for an operation outside its scopes is `403`.",
+      text: "A key may also carry entitlement scopes that narrow what sessions it may create: `mode_mt` and `mode_ts`, `speakers_1` through `speakers_4`, and `store_content`. The worker enforces them on all three creation transports — `POST /v1/sessions`, `WS /v1/stream` and `POST /v1/transcriptions` — after the `asr` scope check and before admission.",
+    },
+    {
+      kind: "paragraph",
+      text: 'A key carrying any `mode_*` scope may create sessions only in the modes it names. `expected_num_speakers` is capped at the smallest `speakers_N` scope the key carries, and `"auto"` counts as four speakers because the scheduler reserves four rows for it. A `speakers_*` name outside `speakers_1` to `speakers_4` is a malformed grant and fails closed: the request is refused rather than treated as unrestricted, so an issuance mistake narrows the grant instead of widening it.',
+    },
+    {
+      kind: "paragraph",
+      text: '`store_content: true` requires the `store_content` scope, including for a key whose scope set is empty; the other entitlement scopes stay unrestricted when the set is empty, as they already were for route scopes. An entitlement refusal is `403` on the HTTP creation paths. On `WS /v1/stream` it arrives as a handshake `error` with `code: "forbidden"` and `retryable: false`, followed by close `4400`, because the mode and speaker count are in the first client message rather than the handshake.',
     },
     { kind: "heading", id: "401-versus-403", text: "401 versus 403" },
     {

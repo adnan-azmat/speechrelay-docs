@@ -44,7 +44,7 @@ export const RESUME: DocPage = {
       kind: "list",
       items: [
         "`4400` — resume is disabled on this worker",
-        "`4404` — unknown, completed or cancelled session",
+        "`4404` — unknown, completed or cancelled session, or not yours",
         "`4409` — session already attached to another live connection",
         "`4410` — events after `last_seq` are not retained; start a new session",
       ],
@@ -56,7 +56,7 @@ export const RESUME: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "An old client that never presents `last_seq` is unaffected either way: plain reconnects keep the existing claim-or-4409 behaviour, without replay.",
+      text: "An old client that never presents `last_seq` is unaffected either way: plain reconnects keep the existing claim-or-4409 behaviour, without replay, and that attach `4409` also covers a session that is not the caller's.",
     },
     {
       kind: "heading",

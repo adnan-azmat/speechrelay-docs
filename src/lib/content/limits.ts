@@ -55,7 +55,7 @@ export const LIMITS: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "A quota is expressed in audio seconds and is checked when a session is admitted, not continuously. A session that was admitted runs to its own end, so a caller can finish slightly past a quota boundary. This is deliberate: refusing mid-stream would end an established session.",
+      text: "A quota is expressed in audio seconds and is checked when a session is admitted, not continuously. Crossing the quota does not cut a session off at once: the service emits one `quota.warning` carrying `quota_audio_seconds`, `consumed_audio_seconds` and `grace_audio_seconds`, and the session continues until a grace threshold (the quota multiplied by 1.25). It is then cancelled with reason `quota exhausted`. The grace multiplier is a chosen policy value, not a measurement.",
     },
     {
       kind: "paragraph",
