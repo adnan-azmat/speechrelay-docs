@@ -75,7 +75,7 @@ test and build, plus text hygiene on changed files, on every push.
   is stale. The opt-in producer is `node scripts/session-doctor.mjs
 --write-evidence`; it refuses a dirty tree and writes per-checkout local
   evidence only. The core repository uses a different layout on purpose; the
-  mapping is in `dicon_serve/docs/DELEGATION.md`.
+  mapping is in `docs/DELEGATION.md` in the workspace repository.
 
 Tests render the pages with `react-dom/server` and assert on the markup: the
 content rule, that every nav item has a page that renders, and that the
@@ -170,18 +170,20 @@ rules above can be reviewed and tested against one place.
   Stage explicit paths, always.
 - No cloud mutations, nothing that costs money.
 
-**Session start and end.** Start: run `pnpm doctor`, read the central issue
-queue, pick a `status:ready` issue, say which one you are taking. End: update the
-issue and, when the issue needs one, the check receipt — **not** a hand-written
-prose prompt.
+**Session start and end.** Sessions run from the workspace folder and follow
+its session cycle: `../AGENTS.md` from a standard checkout, or
+<https://github.com/adnan-azmat/speechrelay-workspace/blob/main/AGENTS.md>.
+An agent given a single task in this repository without that cycle runs
+`pnpm doctor` first, and at the end updates the issue and, when the issue needs
+one, the check receipt.
 
 ## Delegating to other CLI models
 
 The orchestrator investigates, decides, reviews, verifies and commits; delegated
 lanes type in isolated worktrees and never commit. Routing, launch commands and
-lane rules for all six repositories live in one file in the core repository:
-`../dicon_serve/docs/DELEGATION.md` from a standard checkout, or
-<https://github.com/adnan-azmat/speechrelay/blob/main/docs/DELEGATION.md>. If
+lane rules for all six repositories live in one file in the workspace repository:
+`../docs/DELEGATION.md` from a standard checkout, or
+<https://github.com/adnan-azmat/speechrelay-workspace/blob/main/docs/DELEGATION.md>. If
 you cannot read it, do not guess model names or flags, and do not launch lanes;
 the rules in this file still apply.
 
@@ -206,6 +208,23 @@ read-only) and `.claude/settings.json` (tool allow and deny lists).
   narrow, and do not restate what another test or a framework guarantee already
   covers. Code and tests are concise, correct, clean and easy to read, with no
   bloat.
+
+## Traps
+
+**Docs allows protocol numbers but still forbids claim words.**
+www's content policy forbids every digit; copy moved between the two sites can fail one of them.
+
+**Separate the wire protocol from what a reader can use now.**
+The playground runs only `mt_asr` with two speakers and the API is not open; `tests/availability.test.ts` pins this. Do not drop it in a copy edit.
+
+**A page written before a `dicon_serve/docs/API.md` change still looks complete.**
+#35: five pages predated `f27c03c` and `990f0d2` with every test green, and one was wrong only by omission. Audit by comparing each page's last commit with `git log -- docs/API.md`.
+
+**The retention page's 24 hours / 7 days is deliberately stale.**
+`src/lib/content/retention.ts` changes only in #99's final commit, with every other published duration.
+
+**Pin protocol facts at the content layer.**
+`tests/protocol-parity.test.ts` asserts against `DOC_PAGES`; prove a new assertion by reverting the old wording and watching it fail.
 
 <!-- BEGIN:nextjs-agent-rules -->
 
