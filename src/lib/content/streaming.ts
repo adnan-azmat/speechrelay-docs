@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const STREAMING: DocPage = {
   title: "Streaming",
   lede: "The production create-and-stream path and the stream protocol.",
+  description:
+    "The SpeechRelay stream protocol: create a session on /v1/stream, enroll a target speaker, send audio, and read partial, final and lifecycle events.",
   blocks: [
     {
       kind: "heading",

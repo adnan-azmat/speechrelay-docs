@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const LIMITS: DocPage = {
   title: "Limits",
   lede: "The bounds a session is admitted and held under, and what the service does when one is reached.",
+  description:
+    "The bounds a SpeechRelay session is admitted and held under: audio format, session bounds, request fields, audio-second quotas, and the errors a limit returns.",
   blocks: [
     {
       kind: "paragraph",

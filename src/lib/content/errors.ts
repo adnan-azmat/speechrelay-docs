@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const ERRORS: DocPage = {
   title: "Ordering, bounds and errors",
   lede: "Delivery semantics under load, which errors to retry, and the limits you can configure.",
+  description:
+    "Ordering, bounds and errors: audio is never silently dropped, backpressure cancels a slow session, and which SpeechRelay errors are retryable and which are not.",
   blocks: [
     {
       kind: "heading",

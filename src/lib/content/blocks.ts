@@ -13,5 +13,7 @@ export type Block =
 export type DocPage = {
   title: string;
   lede: string;
+  // The page's search-result summary: only what the page itself says (#141).
+  description: string;
   blocks: readonly Block[];
 };

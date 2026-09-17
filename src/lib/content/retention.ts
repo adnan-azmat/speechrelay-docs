@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const RETENTION: DocPage = {
   title: "Data retention",
   lede: "How long audio, transcripts and related records are kept, and what is not stored.",
+  description:
+    "How long SpeechRelay keeps playground and API audio and transcripts, what usage records hold, and what is never stored. Session storage is not yet available.",
   blocks: [
     {
       kind: "paragraph",

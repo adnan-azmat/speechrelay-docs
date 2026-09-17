@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const RESUME: DocPage = {
   title: "Resume",
   lede: "Reattach a dropped client to the same worker instance and receive the events it missed — off by default.",
+  description:
+    "Reattach a dropped client to the same worker instance and replay the events it missed with last_seq: the grace window and refusal close codes. Off by default.",
   blocks: [
     {
       kind: "heading",

@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const QUICKSTART: DocPage = {
   title: "Quickstart",
   lede: "The shortest path to a first transcript: one WebSocket connection in multi-talker mode.",
+  description:
+    "The shortest path to a first transcript: open a WebSocket to /v1/stream, create a multi-talker session, send 16 kHz PCM audio, read partial and final events.",
   blocks: [
     {
       kind: "paragraph",

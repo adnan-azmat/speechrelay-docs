@@ -10,6 +10,7 @@ import ResumePage from "@/app/resume/page";
 import BatchPage from "@/app/batch/page";
 import ErrorsPage from "@/app/errors/page";
 import LimitsPage from "@/app/limits/page";
+import { DOC_PAGES } from "@/lib/content";
 import { textOf } from "./helpers/html";
 
 const PAGES: Record<string, ComponentType> = {
@@ -43,6 +44,7 @@ const renderedPages: ReadonlyArray<readonly [string, string]> = [
 const siteCopy = [
   String(metadata.title ?? ""),
   String(metadata.description ?? ""),
+  ...Object.values(DOC_PAGES).map((page) => page.description),
   ...renderedPages.map(([, html]) => textOf(html)),
 ].join("\n");
 

@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const HOME: DocPage = {
   title: "SpeechRelay",
   lede: "SpeechRelay is a streaming speech-to-text API: audio goes in over a WebSocket connection and transcript events come back over the same connection.",
+  description:
+    "SpeechRelay is a streaming speech-to-text API: send audio over one WebSocket connection and receive transcript events on it. What it does and how keys work.",
   blocks: [
     { kind: "heading", id: "what-it-does", text: "What it does" },
     {

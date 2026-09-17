@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const PRICING: DocPage = {
   title: "Pricing",
   lede: "Planned API pricing and playground access.",
+  description:
+    "Planned SpeechRelay API pricing of $0.90 USD per audio-hour, billed on audio processed; the free playground for up to 2 speakers; and how soft quotas work.",
   blocks: [
     {
       kind: "paragraph",

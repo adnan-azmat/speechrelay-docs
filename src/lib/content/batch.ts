@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const BATCH: DocPage = {
   title: "Batch",
   lede: "Whole-file compatibility: one POST carrying a WAV body.",
+  description:
+    "Whole-file compatibility: POST a WAV body to /v1/transcriptions for a multi-talker transcript, and why target-speaker files go through the stream instead.",
   blocks: [
     {
       kind: "heading",

@@ -3,6 +3,8 @@ import type { DocPage } from "./blocks";
 export const AUTHENTICATION: DocPage = {
   title: "Authentication",
   lede: "The bearer credential every request carries: issued keys, scopes, expiry, revocation, and the browser WebSocket seam.",
+  description:
+    "How SpeechRelay checks a bearer credential: issued keys, route and entitlement scopes, 401 versus 403, expiry, revocation, and browser WebSocket credentials.",
   blocks: [
     { kind: "heading", id: "the-credential", text: "The credential" },
     {

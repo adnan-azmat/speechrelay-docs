@@ -1,9 +1,9 @@
 import type { Metadata } from "next";
 import { Article } from "@/components/article";
 import { RETENTION } from "@/lib/content";
-import { pageTitle } from "@/lib/page-title";
+import { pageMetadata } from "@/lib/page-metadata";
 
-export const metadata: Metadata = { title: pageTitle(RETENTION.title) };
+export const metadata: Metadata = pageMetadata("/retention");
 
 export default function Page() {
   return <Article page={RETENTION} />;
