@@ -12,3 +12,6 @@ export const NAV_ITEMS: readonly NavItem[] = [
   { href: "/pricing", label: "Pricing" },
   { href: "/retention", label: "Data retention" },
 ];
+
+// The host the sitemap and robots.txt name.
+export const DOCS_ORIGIN = "https://docs.speechrelay.online";
