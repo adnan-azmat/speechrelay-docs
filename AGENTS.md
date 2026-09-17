@@ -226,6 +226,9 @@ The playground runs only `mt_asr` with two speakers and the API is not open; `te
 **Pin protocol facts at the content layer.**
 `tests/protocol-parity.test.ts` asserts against `DOC_PAGES`; prove a new assertion by reverting the old wording and watching it fail.
 
+**Pages export their full title from `pageTitle()`; the root layout has no `title.template`.**
+A template would append the site name a second time, and `tests/titles.test.ts` reads each page's `metadata.title` as the rendered title (#128).
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
