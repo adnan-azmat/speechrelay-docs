@@ -18,7 +18,7 @@ export const HOME: DocPage = {
     { kind: "heading", id: "availability", text: "Availability" },
     {
       kind: "paragraph",
-      text: "These pages document the protocol; they are not an offer of open access. API access is not open yet, and the free playground has limited availability. Without API access, the playground is the way to get a transcript: it runs `mt_asr` with up to 2 speakers per recording. `ts_asr` and speaker counts above 2 are documented here but are not available in the playground yet.",
+      text: "These pages document the protocol; they are not an offer of open access. API access is not open yet, and the free playground has limited availability. Without API access, the playground is the way to get a transcript: it runs `mt_asr` with up to 2 speakers per recording. The playground needs you to sign in with Google or GitHub. It is free, and each account has a limited amount of free use; signing in again does not add more. `ts_asr` and speaker counts above 2 are documented here but are not available in the playground yet.",
     },
     { kind: "heading", id: "getting-a-key", text: "Getting a key" },
     {

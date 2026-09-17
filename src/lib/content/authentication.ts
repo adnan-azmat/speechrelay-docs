@@ -53,6 +53,10 @@ export const AUTHENTICATION: DocPage = {
       kind: "paragraph",
       text: '`store_content: true` requires the `store_content` scope, including for a key whose scope set is empty; the other entitlement scopes stay unrestricted when the set is empty, as they already were for route scopes. An entitlement refusal is `403` on the HTTP creation paths. On `WS /v1/stream` it arrives as a handshake `error` with `code: "forbidden"` and `retryable: false`, followed by close `4400`, because the mode and speaker count are in the first client message rather than the handshake.',
     },
+    {
+      kind: "paragraph",
+      text: "One further scope is not an entitlement: the control plane issues `surface_playground` on playground tokens. It narrows nothing. The worker reads it from the verified key record, and it makes any content recorded under that token owned by the playground key rather than by a project. Nothing a client sends can select it. With it, the scopes on this page are every scope the worker reads.",
+    },
     { kind: "heading", id: "401-versus-403", text: "401 versus 403" },
     {
       kind: "code",

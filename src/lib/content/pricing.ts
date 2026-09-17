@@ -16,7 +16,7 @@ export const PRICING: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "The playground is free for recordings with up to 2 speakers.",
+      text: "The playground is free for recordings with up to 2 speakers. It needs you to sign in with Google or GitHub, and each account has a limited amount of free use; signing in again does not add more.",
     },
     {
       kind: "heading",

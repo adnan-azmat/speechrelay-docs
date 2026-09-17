@@ -23,6 +23,7 @@ describe("API.md parity", () => {
       "speakers_1",
       "speakers_4",
       "store_content",
+      "surface_playground",
     ]) {
       expect(text, scope).toContain(scope);
     }
