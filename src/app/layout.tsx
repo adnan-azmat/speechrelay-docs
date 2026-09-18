@@ -2,7 +2,8 @@ import type { Metadata } from "next";
 import type { ReactNode } from "react";
 import { DOCS_ORIGIN, NAV_ITEMS } from "@/lib/nav";
 import { SITE_TITLE } from "@/lib/page-title";
-import { SiteFooter, SiteHeader } from "@/design/site-chrome";
+import { AccountSignIn, SiteFooter, SiteHeader } from "@/design/site-chrome";
+import { siteHref } from "@/design/sites";
 import "@/design/tokens.css";
 import "@/design/base.css";
 
@@ -19,8 +20,11 @@ export default function RootLayout({
   return (
     <html lang="en">
       <body>
+        {/* A static site cannot know who you are and must make no network
+            call to find out, so it offers the route and claims nothing. */}
         <SiteHeader
           current="docs"
+          account={<AccountSignIn href={`${siteHref("app")}/signin`} />}
           secondaryNav={
             <nav aria-label="Documentation">
               <ul>
@@ -34,7 +38,7 @@ export default function RootLayout({
           }
         />
         <main id="main">{children}</main>
-        <SiteFooter />
+        <SiteFooter current="docs" />
       </body>
     </html>
   );
