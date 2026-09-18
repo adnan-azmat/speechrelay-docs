@@ -9,8 +9,10 @@ import { textOf } from "./helpers/html";
 type PageModule = {
   default: ComponentType;
   metadata?: {
+    title?: string;
     description?: string;
     alternates?: { canonical?: string };
+    openGraph?: { title?: string; url?: string; images?: { url: string }[] };
   };
 };
 
@@ -44,6 +46,15 @@ describe("page descriptions and canonical URLs (#141)", () => {
         /\d+(?:[.,]\d+)*/g,
       ) ?? [])
         expect(body, `${route} description says ${number}`).toContain(number);
+    }
+  });
+
+  it("gives every route a share card for that page, on the docs host (#152)", () => {
+    for (const { route, module } of pages) {
+      const og = module.metadata?.openGraph;
+      expect(og?.title, route).toBe(module.metadata?.title);
+      expect(og?.url, route).toBe(new URL(route, DOCS_ORIGIN).href);
+      expect(og?.images, route).toHaveLength(1);
     }
   });
 
