@@ -40,7 +40,7 @@ export const PRICING: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "The quota is soft: it is checked when a session is admitted and written back when the session ends, so crossing it does not cut a session off at once. The service warns and continues to a grace threshold before it cancels.",
+      text: "The quota is soft: a session is refused at admission when the key's recorded consumption already meets the quota, and a running session's processed audio is measured against it, so crossing the quota does not cut a session off at once. The service warns once and continues to a grace threshold before it cancels.",
     },
     {
       kind: "paragraph",

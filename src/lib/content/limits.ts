@@ -55,11 +55,15 @@ export const LIMITS: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "A quota is expressed in audio seconds and is checked when a session is admitted, not continuously. Crossing the quota does not cut a session off at once: the service emits one `quota.warning` carrying `quota_audio_seconds`, `consumed_audio_seconds` and `grace_audio_seconds`, and the session continues until a grace threshold (the quota multiplied by 1.25). It is then cancelled with reason `quota exhausted`. The grace multiplier is a chosen policy value, not a measurement.",
+      text: "A quota is expressed in audio seconds and is checked in two places: a session is refused at admission when the key's recorded consumption already meets the quota, and a running session's processed audio is measured against the quota as it streams. Crossing the quota does not cut a session off at once: the service emits one `quota.warning` carrying `quota_audio_seconds`, `consumed_audio_seconds` and `grace_audio_seconds`, and the session continues until a grace threshold (the quota multiplied by 1.25). It is then cancelled with reason `quota exhausted`. The grace multiplier is a chosen policy value, not a measurement.",
     },
     {
       kind: "paragraph",
       text: "Consumption is written back when a session ends. Billing counts audio the service processed, not audio submitted.",
+    },
+    {
+      kind: "paragraph",
+      text: "Attaching to an already-created session on `/v1/sessions/{session_id}/stream` is deliberately not quota-checked: the session was already admitted under a quota, and refusing an established stream would kill it mid-stream rather than degrade gracefully. A caller who goes over quota through other concurrent sessions can keep streaming on that session until its own idle or duration bound ends it.",
     },
     {
       kind: "paragraph",

@@ -148,11 +148,21 @@ describe("API.md parity", () => {
     expect([...listed].sort()).toEqual([...CONTRACT_PUBLIC_ERROR_CODES].sort());
   });
 
-  it("limits documents the quota warning and grace threshold", () => {
+  it("limits documents both quota checks, the grace threshold and the attach exemption", () => {
     const text = pageText("/limits");
+    expect(text).toContain("refused at admission");
+    expect(text).toContain("processed audio");
     expect(text).toContain("quota.warning");
     expect(text).toContain("grace_audio_seconds");
     expect(text).toContain("quota exhausted");
+    // The removed sentence claimed a quota was checked only at admission,
+    // contradicting both its own paragraph and the scheduler loop's
+    // `_enforce_quota_grace`; restoring it must fail here (#144).
+    expect(text).not.toContain("not continuously");
+    // API.md now records that the attach path is deliberately not
+    // quota-checked, so the page may state the consequence (#144).
+    expect(text).toContain("not quota-checked");
+    expect(text).toContain("/v1/sessions/{session_id}/stream");
   });
 
   it("endpoints documents the probes, the metrics and metadata posture, and drain", () => {
@@ -192,9 +202,12 @@ describe("API.md parity", () => {
     expect(all).not.toContain("ApplicationHealthState");
   });
 
-  it("pricing no longer claims a running session is never interrupted", () => {
+  it("pricing states both quota checks rather than an admission-only check", () => {
     const text = pageText("/pricing");
+    expect(text).toContain("refused at admission");
+    expect(text).toContain("processed audio");
     expect(text).toContain("grace threshold");
     expect(text).not.toContain("not interrupted");
+    expect(text).not.toContain("checked when a session is admitted");
   });
 });
