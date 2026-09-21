@@ -90,7 +90,7 @@ export const LIMITS: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "The errors page covers ordering and cancellation behaviour; the authentication page covers credentials.",
+      text: "These are the codes a reached limit commonly returns, not the complete set. The errors page lists every published code, grouped by the surface that produces it, with what to retry; it also covers ordering and cancellation. The authentication page covers credentials.",
     },
   ],
 };

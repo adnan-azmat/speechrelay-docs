@@ -23,6 +23,31 @@ export const STREAMING: DocPage = {
       kind: "paragraph",
       text: "The server replies with `session.accepted`, including stable session and request IDs and the initial lifecycle state. Creation and all mutable streaming state share one connection, so a multi-worker load balancer needs no affinity between an HTTP request and a later WebSocket handshake. This is the production and example-client path; the legacy per-session route `/v1/sessions/{session_id}/stream` also exists.",
     },
+    {
+      kind: "heading",
+      id: "two-request-compatibility-path",
+      text: "Two-request compatibility path",
+    },
+    {
+      kind: "paragraph",
+      text: "`/v1/stream` is the production path. A legacy two-request form is also available: create the session over HTTP, then connect to the WebSocket it returns. `POST /v1/sessions` takes:",
+    },
+    {
+      kind: "code",
+      code: '{\n  "protocol_version": "1.0",\n  "mode": "mt_asr",\n  "audio_format": {"encoding": "pcm_s16le", "sample_rate": 16000, "channels": 1},\n  "expected_num_speakers": "auto",\n  "client_request_id": "optional-id"\n}',
+    },
+    {
+      kind: "paragraph",
+      text: '`mode` is `mt_asr` or `ts_asr`, and `expected_num_speakers` is `"auto"` or an integer 1 to 4. `client_request_id` is optional; its character bounds are on the limits page.',
+    },
+    {
+      kind: "paragraph",
+      text: "The response contains stable `session_id`, `request_id`, the initial lifecycle state and a `websocket_url`. Admission may return a retryable `503` overload response.",
+    },
+    {
+      kind: "paragraph",
+      text: "Because the later WebSocket must reach the same in-memory worker, this legacy form requires externally proven worker affinity. Do not use it through a horizontally balanced fleet; use `/v1/stream` instead.",
+    },
     { kind: "heading", id: "session-ownership", text: "Session ownership" },
     {
       kind: "paragraph",
@@ -86,9 +111,31 @@ export const STREAMING: DocPage = {
         "`transcript.final`",
         "`session.completed`",
         "`error`",
-        "`drain.notice` — once, when an intentional drain starts",
+        "`drain.notice` — once per live session when an intentional drain starts",
         "`session.resumed` — after a successful same-instance resume replay",
       ],
+    },
+    {
+      kind: "paragraph",
+      text: "`drain.notice` means the worker is rolling, not that the network broke. Every live session receives one when an intentional drain begins; the worker then delivers a terminal event and closes with `1001` and reason `server draining`. A client that receives it should finish and reconnect on a new session.",
+    },
+    { kind: "heading", id: "close-codes", text: "Close codes" },
+    {
+      kind: "paragraph",
+      text: "The service closes a stream with one of these codes:",
+    },
+    {
+      kind: "list",
+      items: [
+        "`1000` — normal completion after `session.completed` is delivered.",
+        "`1001`, reason `server draining` — a terminal event during an intentional drain.",
+        "`4400`, or `1013` when the failure is retryable — a protocol or validation failure on an established stream.",
+        "`1006` — not a code the server sends: it is what the peer sees when there is no close frame at all, after SIGKILL, host loss or a network partition.",
+      ],
+    },
+    {
+      kind: "paragraph",
+      text: 'A client can therefore tell normal completion or "we are rolling" from "the network broke". A process that no longer exists cannot deliver a close frame, so instance replacement is not transparent to clients. The `4400`, `4404`, `4409` and `4410` codes on the resume path are listed on the resume page; there `4400` means resume is disabled, not only that a stream failed.',
     },
     {
       kind: "heading",

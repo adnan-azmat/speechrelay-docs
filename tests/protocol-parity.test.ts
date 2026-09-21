@@ -14,6 +14,56 @@ function pageText(route: string): string {
   ].join("\n");
 }
 
+// Some facts live in list items and code blocks, not paragraphs.
+function blockText(route: string): string {
+  const page = DOC_PAGES[route];
+  if (!page) return "";
+  return page.blocks
+    .map((block) => {
+      if (block.kind === "list") return block.items.join("\n");
+      if (block.kind === "code") return block.code;
+      return "text" in block ? block.text : "";
+    })
+    .join("\n");
+}
+
+// The published error set, transcribed from
+// dicon_serve/contracts/v1/speechrelay-contracts.json `public_error_codes`
+// (supplier_revision 62594584f3abfb76f82dda644cbf0d6e0d3a4254). This repository
+// does not vendor the contract, so the set is pinned here and asserted against
+// the page in both directions: a page entry naming a code outside the set fails,
+// and a published code with no entry fails.
+const CONTRACT_PUBLIC_ERROR_CODES: readonly string[] = [
+  "validation",
+  "overload",
+  "not_ready",
+  "not_found",
+  "conflict",
+  "internal",
+  "unauthorized",
+  "forbidden",
+  "quota_exhausted",
+  "origin_not_allowed",
+  "configuration_error",
+  "no_organization",
+  "playground_account_unverified",
+  "playground_lifetime_exhausted",
+  "playground_grant_limit",
+  "projection_failed",
+  "bad_request",
+  "rate_limited",
+];
+
+function listedCodes(route: string): string[] {
+  return (DOC_PAGES[route]?.blocks ?? []).flatMap((block) =>
+    block.kind === "list"
+      ? block.items
+          .map((item) => item.match(/^`([a-z_]+)`/)?.[1])
+          .filter((code): code is string => Boolean(code))
+      : [],
+  );
+}
+
 describe("API.md parity", () => {
   it("authentication documents the entitlement scopes and stream refusal", () => {
     const text = pageText("/authentication");
@@ -50,6 +100,52 @@ describe("API.md parity", () => {
     expect(text).toContain("not a bearer token");
     expect(text).toContain("unknown or already connected session");
     expect(text).toContain("4409");
+  });
+
+  it("streaming documents the close codes and the drain notice", () => {
+    const text = pageText("/streaming");
+    const all = blockText("/streaming");
+    for (const code of ["1000", "1001", "4400", "1013", "1006"]) {
+      expect(all, `missing close code ${code}`).toContain(code);
+    }
+    expect(all).toContain("server draining");
+    expect(all).toContain("no close frame");
+    expect(text).toContain("drain.notice");
+    expect(text).toContain("reconnect on a new session");
+    expect(text).toContain("resume page");
+  });
+
+  it("streaming documents the two-request session creation path", () => {
+    const text = pageText("/streaming");
+    const all = blockText("/streaming");
+    expect(all).toContain("POST /v1/sessions");
+    expect(text).toContain("websocket_url");
+    for (const field of [
+      "protocol_version",
+      "audio_format",
+      "pcm_s16le",
+      "sample_rate",
+      "16000",
+      "channels",
+      "expected_num_speakers",
+      "client_request_id",
+    ]) {
+      expect(all, `missing request field ${field}`).toContain(field);
+    }
+    expect(text).toContain("retryable `503`");
+    expect(text).toContain("worker affinity");
+    expect(text).toContain("/v1/stream");
+    expect(text).toContain("limits page");
+  });
+
+  it("errors lists exactly the published codes and the error envelope", () => {
+    const text = blockText("/errors");
+    expect(text).toContain('"retryable":true');
+    expect(text).toContain('"code":"overload"');
+    expect(text).toContain('"message":"capacity"');
+    const listed = listedCodes("/errors");
+    expect(new Set(listed).size).toBe(listed.length);
+    expect([...listed].sort()).toEqual([...CONTRACT_PUBLIC_ERROR_CODES].sort());
   });
 
   it("limits documents the quota warning and grace threshold", () => {

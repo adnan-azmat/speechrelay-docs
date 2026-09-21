@@ -21,7 +21,7 @@ export const QUICKSTART: DocPage = {
         'Send `{"type":"stream.start"}`.',
         "Send audio as binary messages: little-endian signed 16-bit mono PCM at 16 kHz. Any chunk boundary that falls on complete samples is accepted.",
         "Receive `transcript.partial` events as speech is transcribed, then `transcript.final` with each speaker's complete text.",
-        'Send `{"type":"stream.end"}`. The session flushes and ends with exactly one terminal event.',
+        'Send `{"type":"stream.end"}`. The session flushes, ends with exactly one terminal event, and the server closes with `1000` on normal completion. The streaming page lists the other close codes.',
       ],
     },
     {
