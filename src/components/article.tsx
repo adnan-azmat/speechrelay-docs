@@ -1,5 +1,6 @@
 import type { ReactNode } from "react";
 import type { Block, DocPage } from "@/lib/content/blocks";
+import { breadcrumbJsonLd } from "@/lib/breadcrumbs";
 import { NAV_ITEMS } from "@/lib/nav";
 import { CodeBlock } from "./code-block";
 import styles from "./article.module.css";
@@ -126,8 +127,18 @@ export function Article({ page, path }: { page: DocPage; path: string }) {
   const headings = page.blocks.filter(
     (block): block is Heading => block.kind === "heading",
   );
+  const breadcrumbs = breadcrumbJsonLd(path);
   return (
     <article className={styles.article}>
+      {/* The route's place in the docs hierarchy, as static markup for
+          crawlers. It is generated from NAV_ITEMS, and omitted for a route the
+          nav does not carry (#156). */}
+      {breadcrumbs ? (
+        <script
+          type="application/ld+json"
+          dangerouslySetInnerHTML={{ __html: breadcrumbs }}
+        />
+      ) : null}
       <h1>{page.title}</h1>
       <p>{page.lede}</p>
       {headings.length > CONTENTS_HEADING_THRESHOLD ? (

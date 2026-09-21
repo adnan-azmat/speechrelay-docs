@@ -98,7 +98,14 @@ describe("content rule: no third parties, no external network calls", () => {
   const SPEECHRELAY_ORIGIN = /^https:\/\/(?:[a-z]+\.)?speechrelay\.online$/;
 
   it("embeds no scripts, images or stylesheets, and links only to SpeechRelay surfaces", () => {
-    for (const [route, html] of renderedPages) {
+    // JSON-LD is inline structured data for crawlers, not a program: the
+    // no-third-party rule forbids fetched scripts, not static markup. It is
+    // removed before these checks so they keep their exact meaning; its
+    // content is asserted separately in tests/structured-data.test.tsx (#156).
+    const JSON_LD_SCRIPT =
+      /<script type="application\/ld\+json">[\s\S]*?<\/script>/g;
+    for (const [route, fullHtml] of renderedPages) {
+      const html = fullHtml.replace(JSON_LD_SCRIPT, "");
       expect(html, `${route} embeds a script`).not.toMatch(/<script/i);
       expect(html, `${route} embeds an image`).not.toMatch(/<img/i);
       expect(html, `${route} embeds a stylesheet or link`).not.toMatch(
