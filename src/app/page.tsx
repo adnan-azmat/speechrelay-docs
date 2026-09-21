@@ -6,5 +6,5 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata: Metadata = pageMetadata("/");
 
 export default function Page() {
-  return <Article page={HOME} />;
+  return <Article page={HOME} path="/" />;
 }

@@ -8,7 +8,10 @@ export type Block =
   | { kind: "paragraph"; text: string }
   | { kind: "heading"; id: string; text: string }
   | { kind: "list"; ordered?: boolean; items: readonly string[] }
-  | { kind: "code"; code: string };
+  // `lang` is the label a reader sees on the code block ("json", "javascript",
+  // "text"); it is presentation, not a syntax highlighter, and the repository
+  // carries no highlighting library on purpose (AGENTS.md, invariant 4).
+  | { kind: "code"; code: string; lang?: string };
 
 export type DocPage = {
   title: string;

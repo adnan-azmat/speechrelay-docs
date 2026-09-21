@@ -1,5 +1,7 @@
 import type { ReactNode } from "react";
 import type { Block, DocPage } from "@/lib/content/blocks";
+import { NAV_ITEMS } from "@/lib/nav";
+import { CodeBlock } from "./code-block";
 import styles from "./article.module.css";
 
 // Prose may mark inline code with backticks and a link with [label](href);
@@ -14,6 +16,12 @@ import styles from "./article.module.css";
 // (#153).
 const INLINE_LINK =
   /(`[^`]+`|\[[^\]]+\]\((?:\/(?![/\\])[^)\s]*|https:\/\/[^)\s]+)\))/g;
+
+// Long reference pages get a contents list; a short page's headings are
+// visible without one, and a list of three entries is furniture (#122).
+const CONTENTS_HEADING_THRESHOLD = 4;
+
+type Heading = Extract<Block, { kind: "heading" }>;
 
 function rich(text: string): ReactNode {
   return text.split(INLINE_LINK).map((part, index) => {
@@ -32,10 +40,72 @@ function rich(text: string): ReactNode {
   });
 }
 
+// tabIndex -1 makes the heading the focus target of its own fragment: opening
+// or activating the anchor moves focus with the viewport, so a keyboard reader
+// lands in the section instead of staying above it.
+function HeadingView({ heading }: { heading: Heading }) {
+  return (
+    <h2 id={heading.id} tabIndex={-1}>
+      {heading.text}{" "}
+      <a
+        className={styles.anchor}
+        href={`#${heading.id}`}
+        aria-label={`Link to ${heading.text}`}
+      >
+        #
+      </a>
+    </h2>
+  );
+}
+
+function Contents({ headings }: { headings: readonly Heading[] }) {
+  return (
+    <nav className={styles.contents} aria-labelledby="page-contents">
+      <p className={styles.contentsLabel} id="page-contents">
+        On this page
+      </p>
+      <ul>
+        {headings.map((heading) => (
+          <li key={heading.id}>
+            <a href={`#${heading.id}`}>{heading.text}</a>
+          </li>
+        ))}
+      </ul>
+    </nav>
+  );
+}
+
+function PageNav({ path }: { path: string }) {
+  const index = NAV_ITEMS.findIndex((item) => item.href === path);
+  if (index === -1) return null;
+  const previous = index > 0 ? NAV_ITEMS[index - 1] : undefined;
+  const next = index < NAV_ITEMS.length - 1 ? NAV_ITEMS[index + 1] : undefined;
+  return (
+    <nav className={styles.pager} aria-label="Documentation pages">
+      {previous ? (
+        <a className={styles.pagerLink} href={previous.href} rel="prev">
+          <span className={styles.pagerLabel}>Previous</span>
+          <span className={styles.pagerTitle}>{previous.label}</span>
+        </a>
+      ) : null}
+      {next ? (
+        <a
+          className={`${styles.pagerLink} ${styles.pagerNext}`}
+          href={next.href}
+          rel="next"
+        >
+          <span className={styles.pagerLabel}>Next</span>
+          <span className={styles.pagerTitle}>{next.label}</span>
+        </a>
+      ) : null}
+    </nav>
+  );
+}
+
 function BlockView({ block }: { block: Block }) {
   switch (block.kind) {
     case "heading":
-      return <h2 id={block.id}>{block.text}</h2>;
+      return <HeadingView heading={block} />;
     case "paragraph":
       return <p>{rich(block.text)}</p>;
     case "list": {
@@ -45,25 +115,31 @@ function BlockView({ block }: { block: Block }) {
       return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
     }
     case "code":
-      return (
-        <pre>
-          <code>{block.code}</code>
-        </pre>
-      );
+      return <CodeBlock code={block.code} lang={block.lang} />;
   }
 }
 
-export function Article({ page }: { page: DocPage }) {
+// `path` is the route the page is served at. It is passed rather than read
+// from the route because the renderer is a server component and stays one:
+// a client component would ship every page's text in its JavaScript.
+export function Article({ page, path }: { page: DocPage; path: string }) {
+  const headings = page.blocks.filter(
+    (block): block is Heading => block.kind === "heading",
+  );
   return (
     <article className={styles.article}>
       <h1>{page.title}</h1>
       <p>{page.lede}</p>
+      {headings.length > CONTENTS_HEADING_THRESHOLD ? (
+        <Contents headings={headings} />
+      ) : null}
       {page.blocks.map((block, index) => (
         <BlockView
           key={block.kind === "heading" ? block.id : index}
           block={block}
         />
       ))}
+      <PageNav path={path} />
     </article>
   );
 }

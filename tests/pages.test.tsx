@@ -75,6 +75,18 @@ describe("quickstart page", () => {
     expect(text).toContain("little-endian signed 16-bit mono PCM");
     expect(text).toContain("16 kHz");
   });
+
+  it("carries a complete, language-labelled client example (#180)", () => {
+    const html = renderToStaticMarkup(<QuickstartPage />);
+    const text = textOf(html);
+    expect(text).toContain('new WebSocket(url + "/v1/stream", "dicon.v1")');
+    expect(text).toContain('type: "session.create"');
+    expect(text).toContain('type: "stream.start"');
+    expect(text).toContain('type: "stream.end"');
+    expect(text).toContain("transcript.partial");
+    expect(text).toContain("transcript.final");
+    expect(html).toContain(">javascript<");
+  });
 });
 
 describe("authentication page", () => {

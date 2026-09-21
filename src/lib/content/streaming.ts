@@ -17,6 +17,7 @@ export const STREAMING: DocPage = {
     },
     {
       kind: "code",
+      lang: "json",
       code: '{"type":"session.create","protocol_version":"1.0","mode":"mt_asr","expected_num_speakers":"auto"}',
     },
     {
@@ -34,6 +35,7 @@ export const STREAMING: DocPage = {
     },
     {
       kind: "code",
+      lang: "json",
       code: '{\n  "protocol_version": "1.0",\n  "mode": "mt_asr",\n  "audio_format": {"encoding": "pcm_s16le", "sample_rate": 16000, "channels": 1},\n  "expected_num_speakers": "auto",\n  "client_request_id": "optional-id"\n}',
     },
     {
@@ -77,6 +79,7 @@ export const STREAMING: DocPage = {
     },
     {
       kind: "code",
+      lang: "json",
       code: '{"type":"enrollment.submit","audio_b64":"... little-endian signed 16-bit mono PCM ..."}',
     },
     {
@@ -95,6 +98,7 @@ export const STREAMING: DocPage = {
     { kind: "heading", id: "lifecycle", text: "Lifecycle" },
     {
       kind: "code",
+      lang: "text",
       code: "MT: created -> ready -> streaming -> flushing -> completed\nTS: created -> enrolling -> ready -> streaming -> flushing -> completed\nany nonterminal -> cancelled | failed",
     },
     { kind: "heading", id: "server-events", text: "Server events" },
@@ -148,6 +152,7 @@ export const STREAMING: DocPage = {
     },
     {
       kind: "code",
+      lang: "json",
       code: '{"type":"transcript.partial","speaker":"speaker_0","revision":7,\n "stable_prefix_words":42,"appended":["quick","brown"],"open_word":"fo",\n "audio_end_s":12.4}',
     },
     {

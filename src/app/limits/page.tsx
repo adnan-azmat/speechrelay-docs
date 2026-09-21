@@ -6,5 +6,5 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata: Metadata = pageMetadata("/limits");
 
 export default function Page() {
-  return <Article page={LIMITS} />;
+  return <Article page={LIMITS} path="/limits" />;
 }

@@ -81,7 +81,12 @@ describe("navigation", () => {
 
   it("the home topic map links exactly the nav routes except the home page", () => {
     const html = renderToStaticMarkup(<HomePage />);
-    const hrefs = [...html.matchAll(/<a href="(\/[^"]*)"/g)]
+    // The previous/next pager renders on every page, including this one, so
+    // the topic map itself is what is counted here (#122).
+    const hrefs = [...html.matchAll(/<a href="(\/[^"]*)"[^>]*>/g)]
+      .filter(
+        ([tag]) => !tag.includes('rel="prev"') && !tag.includes('rel="next"'),
+      )
       .map(([, href]) => href)
       .sort();
     expect(hrefs).toEqual(
@@ -89,5 +94,31 @@ describe("navigation", () => {
         .filter((href) => href !== "/")
         .sort(),
     );
+  });
+
+  it("every page's pager follows the nav order, with the ends omitted", () => {
+    NAV_ITEMS.forEach((item, index) => {
+      const Page = PAGE_BY_HREF[item.href];
+      if (!Page) throw new Error(`no page module for ${item.href}`);
+      const html = renderToStaticMarkup(<Page />);
+      const previous = NAV_ITEMS[index - 1];
+      const next = NAV_ITEMS[index + 1];
+      if (previous) {
+        expect(html, `${item.href} previous`).toContain(
+          `href="${previous.href}" rel="prev"`,
+        );
+      } else {
+        expect(html, `${item.href} has no previous`).not.toContain(
+          'rel="prev"',
+        );
+      }
+      if (next) {
+        expect(html, `${item.href} next`).toContain(
+          `href="${next.href}" rel="next"`,
+        );
+      } else {
+        expect(html, `${item.href} has no next`).not.toContain('rel="next"');
+      }
+    });
   });
 });

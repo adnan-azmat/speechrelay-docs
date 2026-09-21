@@ -70,7 +70,7 @@ describe("inline links in prose (#153)", () => {
   };
 
   it("renders anchors for relative and https links, and only for those", () => {
-    const html = renderToStaticMarkup(<Article page={probe} />);
+    const html = renderToStaticMarkup(<Article page={probe} path="/probe" />);
     expect(html).toContain(
       '<a href="https://www.speechrelay.online/waitlist">the waitlist</a>',
     );
@@ -97,6 +97,11 @@ describe("cross-references (#181)", () => {
 
   it("links the playground on the pricing page", () => {
     const html = renderToStaticMarkup(<PricingPage />);
+    expect(html).toContain(`href="${PLAYGROUND_URL}"`);
+  });
+
+  it("links the playground from the quickstart availability note (#180)", () => {
+    const html = renderToStaticMarkup(<QuickstartPage />);
     expect(html).toContain(`href="${PLAYGROUND_URL}"`);
   });
 

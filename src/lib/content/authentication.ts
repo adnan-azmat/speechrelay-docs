@@ -13,6 +13,7 @@ export const AUTHENTICATION: DocPage = {
     },
     {
       kind: "code",
+      lang: "http",
       code: "Authorization: Bearer <token>",
     },
     { kind: "heading", id: "issued-keys", text: "Issued keys" },
@@ -22,6 +23,7 @@ export const AUTHENTICATION: DocPage = {
     },
     {
       kind: "code",
+      lang: "text",
       code: "srk_aaaaaaaaaaaaaaaa_aaaaaaaaaaaaaaaaaaaaaaaaaaaaaaaa",
     },
     {
@@ -60,6 +62,7 @@ export const AUTHENTICATION: DocPage = {
     { kind: "heading", id: "401-versus-403", text: "401 versus 403" },
     {
       kind: "code",
+      lang: "text",
       code: "401  we do not accept this credential      missing, wrong or expired\n403  we accept it but it may not do this   valid, but outside its scopes",
     },
     {
@@ -87,6 +90,7 @@ export const AUTHENTICATION: DocPage = {
     },
     {
       kind: "code",
+      lang: "javascript",
       code: 'const socket = new WebSocket(url, ["dicon.v1", `bearer.${token}`]);',
     },
     {

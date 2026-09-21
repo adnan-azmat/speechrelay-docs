@@ -32,6 +32,7 @@ export const ERRORS: DocPage = {
     },
     {
       kind: "code",
+      lang: "json",
       code: '{"type":"error","code":"overload","message":"capacity","retryable":true,...}',
     },
     {
@@ -40,6 +41,7 @@ export const ERRORS: DocPage = {
     },
     {
       kind: "code",
+      lang: "json",
       code: '{"error":{"code":"overload","message":"capacity","retryable":true}}',
     },
     {

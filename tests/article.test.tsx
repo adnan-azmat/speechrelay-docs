@@ -1,0 +1,114 @@
+import { describe, expect, it } from "vitest";
+import { renderToStaticMarkup } from "react-dom/server";
+import { Article } from "@/components/article";
+import { copyText } from "@/components/code-block";
+import type { Block, DocPage } from "@/lib/content";
+import { NAV_ITEMS } from "@/lib/nav";
+
+function page(blocks: readonly Block[]): DocPage {
+  return { title: "Probe", lede: "Probe lede.", description: "Probe.", blocks };
+}
+
+function headings(count: number): Block[] {
+  return Array.from({ length: count }, (_, index) => ({
+    kind: "heading" as const,
+    id: `heading-${index + 1}`,
+    text: `Heading ${index + 1}`,
+  }));
+}
+
+describe("article presentation (#122)", () => {
+  it("gives every heading an anchor that links to its own id and takes focus", () => {
+    const html = renderToStaticMarkup(
+      <Article page={page(headings(2))} path="/probe" />,
+    );
+    for (const id of ["heading-1", "heading-2"]) {
+      expect(html).toContain(`<h2 id="${id}" tabindex="-1">`);
+      expect(html).toContain(`href="#${id}"`);
+      expect(html).toContain(`aria-label="Link to Heading`);
+    }
+  });
+
+  it("renders a contents list only when the page has more than four headings", () => {
+    const long = renderToStaticMarkup(
+      <Article page={page(headings(5))} path="/probe" />,
+    );
+    expect(long).toContain("On this page");
+    for (let index = 1; index <= 5; index += 1) {
+      expect(long).toContain(`href="#heading-${index}">Heading ${index}</a>`);
+    }
+    const short = renderToStaticMarkup(
+      <Article page={page(headings(4))} path="/probe" />,
+    );
+    expect(short).not.toContain("On this page");
+  });
+
+  it("pages in nav order and omits the ends", () => {
+    for (const [index, item] of NAV_ITEMS.entries()) {
+      const html = renderToStaticMarkup(
+        <Article page={page(headings(1))} path={item.href} />,
+      );
+      const previous = NAV_ITEMS[index - 1];
+      const next = NAV_ITEMS[index + 1];
+      if (previous) {
+        expect(html, `${item.href} previous`).toContain(
+          `href="${previous.href}" rel="prev"`,
+        );
+      } else {
+        expect(html, `${item.href} has no previous`).not.toContain(
+          'rel="prev"',
+        );
+      }
+      if (next) {
+        expect(html, `${item.href} next`).toContain(
+          `href="${next.href}" rel="next"`,
+        );
+      } else {
+        expect(html, `${item.href} has no next`).not.toContain('rel="next"');
+      }
+    }
+  });
+
+  it("labels a code block and gives it a keyboard copy control", () => {
+    const html = renderToStaticMarkup(
+      <Article
+        page={page([{ kind: "code", lang: "json", code: '{"a":1}' }])}
+        path="/probe"
+      />,
+    );
+    expect(html).toContain(">json<");
+    expect(html).toContain("<button");
+    expect(html).toContain('role="status"');
+    expect(html).toContain('tabindex="0"');
+    expect(html).toContain('aria-label="json code sample"');
+  });
+});
+
+describe("copy control (#180)", () => {
+  it("copies the block's code and reports success in text", async () => {
+    const written: string[] = [];
+    const result = await copyText("session.create", {
+      writeText: async (text: string) => {
+        written.push(text);
+      },
+    });
+    expect(written).toEqual(["session.create"]);
+    expect(result).toEqual({ tone: "success", text: "Copied" });
+  });
+
+  it("reports a refused clipboard and leaves the code to be selected", async () => {
+    const result = await copyText("session.create", {
+      writeText: async () => {
+        throw new Error("denied");
+      },
+    });
+    expect(result.tone).toBe("danger");
+    expect(result.text).toContain("select the code");
+  });
+
+  it("reports an unavailable clipboard the same way", async () => {
+    const result = await copyText("session.create", undefined);
+    expect(result.tone).toBe("danger");
+    expect(result.text).toContain("select the code");
+  });
+});

@@ -6,5 +6,5 @@ import { pageMetadata } from "@/lib/page-metadata";
 export const metadata: Metadata = pageMetadata("/quickstart");
 
 export default function Page() {
-  return <Article page={QUICKSTART} />;
+  return <Article page={QUICKSTART} path="/quickstart" />;
 }

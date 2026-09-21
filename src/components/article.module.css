@@ -5,11 +5,147 @@
 .article h1 {
   margin-bottom: var(--space-2);
 }
+/* The distance above a heading has to say "new section" before the words do,
+   and a rule makes the boundary visible at a glance on a long reference page.
+   Paragraphs inside a section stay a hair apart. */
 .article h2 {
-  margin-top: var(--space-6);
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
 }
-.article pre {
+/* The heading's own anchor, always visible so a touch reader can find it and
+   muted so it does not compete with the section title. The accent arrives with
+   hover or the focus ring, which is the only other state it has. */
+.anchor {
+  margin-left: var(--space-2);
+  font-family: var(--font-sans);
+  font-size: var(--text-sm);
+  font-weight: 400;
+  color: var(--color-muted);
+  text-decoration: none;
+}
+.anchor:hover,
+.anchor:focus-visible {
+  color: var(--color-accent);
+  text-decoration: underline;
+}
+/* A left rule and an indent, not a card: the contents list is structure the
+   page already has, not a second page. */
+.contents {
+  margin: var(--space-2) 0 var(--space-4);
+  padding-left: var(--space-5);
+  border-left: 2px solid var(--color-border);
+}
+.contentsLabel {
+  margin: 0 0 var(--space-2);
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.contents ul {
+  display: grid;
+  gap: var(--space-1);
+  margin: 0;
+  padding: 0;
+  font-size: var(--text-sm);
+  list-style: none;
+}
+/* The bar labels the block and carries the copy control; the code itself keeps
+   the inset surface and scrolls inside the block, so a long line never widens
+   the page. */
+.codeBlock {
+  /* The wrapper is the grid item now, and a grid item's automatic minimum size
+     is its content's. Without this, a long code line widens the page instead of
+     scrolling inside the block (a `pre` that is itself the grid item, as the
+     old renderer had, does not need it). */
+  min-width: 0;
+  margin: 0;
   border: 1px solid var(--color-border);
+  border-radius: var(--radius);
+}
+.codeBar {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: var(--space-2);
+  min-height: var(--control-height);
+  padding: var(--space-1) var(--space-2) var(--space-1) var(--space-4);
+  background: var(--color-surface);
+  border-bottom: 1px solid var(--color-border);
+  border-radius: var(--radius) var(--radius) 0 0;
+}
+.codeLang {
+  font-family: var(--font-mono);
+  font-size: var(--text-xs);
+  color: var(--color-muted);
+}
+.codeControls {
+  display: flex;
+  align-items: center;
+  gap: var(--space-3);
+}
+.codeResult {
+  font-size: var(--text-sm);
+}
+/* Failure and success are different answers and get different colours; neither
+   is the only cue, because the text says which one it is. */
+.codeResult[data-tone="success"] {
+  color: var(--color-success);
+}
+.codeResult[data-tone="danger"] {
+  color: var(--color-danger);
+}
+.copyButton {
+  min-height: var(--control-height);
+  padding: 0 var(--space-3);
+  border: 1px solid var(--color-control-border);
+  border-radius: var(--control-radius);
+  background: transparent;
+  color: var(--color-text);
+  font: inherit;
+  font-size: var(--text-sm);
+  font-weight: 600;
+  cursor: pointer;
+}
+.copyButton:hover {
+  border-color: var(--color-text);
+  background: var(--color-surface-inset);
+}
+.copyButton:active {
+  transform: translateY(1px);
+}
+.codeBlock pre {
+  margin: 0;
+  border: 0;
+  border-radius: 0 0 var(--radius) var(--radius);
+}
+.pager {
+  display: flex;
+  flex-wrap: wrap;
+  justify-content: space-between;
+  gap: var(--space-3) var(--space-4);
+  margin-top: var(--space-7);
+  padding-top: var(--space-4);
+  border-top: 1px solid var(--color-border);
+}
+.pagerLink {
+  display: grid;
+  gap: var(--space-1);
+  min-width: 8rem;
+  text-decoration: none;
+}
+.pagerLink:hover .pagerTitle {
+  text-decoration: underline;
+}
+.pagerNext {
+  margin-left: auto;
+  text-align: right;
+}
+.pagerLabel {
+  color: var(--color-muted);
+  font-size: var(--text-xs);
+}
+.pagerTitle {
+  color: var(--color-accent);
 }
 .article table {
   margin: var(--space-4) 0;
