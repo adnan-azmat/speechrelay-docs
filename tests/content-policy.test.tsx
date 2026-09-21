@@ -10,6 +10,8 @@ import ResumePage from "@/app/resume/page";
 import BatchPage from "@/app/batch/page";
 import ErrorsPage from "@/app/errors/page";
 import LimitsPage from "@/app/limits/page";
+import PricingPage from "@/app/pricing/page";
+import RetentionPage from "@/app/retention/page";
 import { DOC_PAGES } from "@/lib/content";
 import { textOf } from "./helpers/html";
 
@@ -22,6 +24,8 @@ const PAGES: Record<string, ComponentType> = {
   "/batch": BatchPage,
   "/errors": ErrorsPage,
   "/limits": LimitsPage,
+  "/pricing": PricingPage,
+  "/retention": RetentionPage,
 };
 
 const renderedPages: ReadonlyArray<readonly [string, string]> = [

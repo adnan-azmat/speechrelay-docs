@@ -1,4 +1,5 @@
 import type { DocPage } from "./blocks";
+import { WAITLIST_NOTICE } from "./shared";
 
 export const LIMITS: DocPage = {
   title: "Limits",
@@ -6,10 +7,7 @@ export const LIMITS: DocPage = {
   description:
     "The bounds a SpeechRelay session is admitted and held under: audio format, session bounds, request fields, audio-second quotas, and the errors a limit returns.",
   blocks: [
-    {
-      kind: "paragraph",
-      text: "API access is not open yet. It is opening gradually; join the waitlist.",
-    },
+    { kind: "paragraph", text: WAITLIST_NOTICE },
     {
       kind: "heading",
       id: "audio-format",

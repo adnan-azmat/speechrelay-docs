@@ -1,4 +1,5 @@
 import type { DocPage } from "./blocks";
+import { PLAYGROUND_URL, WAITLIST_NOTICE } from "./shared";
 
 export const HOME: DocPage = {
   title: "SpeechRelay",
@@ -18,7 +19,14 @@ export const HOME: DocPage = {
     { kind: "heading", id: "availability", text: "Availability" },
     {
       kind: "paragraph",
-      text: "These pages document the protocol; they are not an offer of open access. API access is not open yet, and the free playground has limited availability. Without API access, the playground is the way to get a transcript: it runs `mt_asr` with up to 2 speakers per recording. The playground needs you to sign in with Google or GitHub. It is free, and each account has a limited amount of free use; signing in again does not add more. `ts_asr` and speaker counts above 2 are documented here but are not available in the playground yet.",
+      text: [
+        "These pages document the protocol; they are not an offer of open access.",
+        WAITLIST_NOTICE,
+        `The [free playground](${PLAYGROUND_URL}) has limited availability.`,
+        "Without API access, the playground is the way to get a transcript: it runs `mt_asr` with up to 2 speakers per recording.",
+        "The playground needs you to sign in with Google or GitHub. It is free, and each account has a limited amount of free use; signing in again does not add more.",
+        "`ts_asr` and speaker counts above 2 are documented here but are not available in the playground yet.",
+      ].join(" "),
     },
     { kind: "heading", id: "getting-a-key", text: "Getting a key" },
     {
@@ -37,14 +45,15 @@ export const HOME: DocPage = {
     {
       kind: "list",
       items: [
-        "Quickstart — the shortest path to a first transcript.",
-        "Authentication — how the credential is configured, checked and rotated, and how failures surface.",
-        "Streaming — the production create-and-stream path and the stream protocol.",
-        "Resume — reattaching a dropped client to the same worker instance.",
-        "Batch — whole-file compatibility for a WAV body in one request.",
-        "Ordering, bounds and errors — delivery semantics, retryability and limits.",
-        "Limits — the bounds a session is admitted and held under, and what the service does when one is reached.",
-        "Pricing — what the free playground offers and how to join the API waitlist.",
+        "[Quickstart](/quickstart) — the shortest path to a first transcript.",
+        "[Authentication](/authentication) — how the credential is configured, checked and rotated, and how failures surface.",
+        "[Streaming](/streaming) — the production create-and-stream path and the stream protocol.",
+        "[Resume](/resume) — reattaching a dropped client to the same worker instance.",
+        "[Batch](/batch) — whole-file compatibility for a WAV body in one request.",
+        "[Ordering, bounds and errors](/errors) — delivery semantics, retryability and limits.",
+        "[Limits](/limits) — the bounds a session is admitted and held under, and what the service does when one is reached.",
+        "[Pricing](/pricing) — what the free playground offers and how to join the API waitlist.",
+        "[Data retention](/retention) — how long audio, transcripts and related records are kept, and what is not stored.",
       ],
     },
   ],

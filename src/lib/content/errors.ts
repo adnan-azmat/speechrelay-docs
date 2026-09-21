@@ -1,4 +1,5 @@
 import type { DocPage } from "./blocks";
+import { DASHBOARD_URL, PLAYGROUND_URL } from "./shared";
 
 export const ERRORS: DocPage = {
   title: "Ordering, bounds and errors",
@@ -84,7 +85,7 @@ export const ERRORS: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "These codes come from the control plane that issues playground tokens and serves the dashboard. Its responses carry `code` and `message` but no `retryable` field, so the HTTP status and any `Retry-After` header are what to act on:",
+      text: `These codes come from the control plane that issues [playground](${PLAYGROUND_URL}) tokens and serves the [dashboard](${DASHBOARD_URL}). Its responses carry \`code\` and \`message\` but no \`retryable\` field, so the HTTP status and any \`Retry-After\` header are what to act on:`,
     },
     {
       kind: "list",

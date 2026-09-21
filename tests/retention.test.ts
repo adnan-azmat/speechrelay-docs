@@ -13,11 +13,17 @@ const NOT_YET_AVAILABLE =
 function pageText(route: string): string {
   const page = DOC_PAGES[route];
   if (!page) return "";
-  return [
-    page.title,
-    page.lede,
-    ...page.blocks.map((b) => ("text" in b ? b.text : "")),
-  ].join("\n");
+  return (
+    [
+      page.title,
+      page.lede,
+      ...page.blocks.map((b) => ("text" in b ? b.text : "")),
+    ]
+      .join("\n")
+      // Block text carries inline link markup; content assertions are about the
+      // prose a reader sees, so read the label on its own.
+      .replace(/\[([^\]]+)\]\([^)]+\)/g, "$1")
+  );
 }
 
 describe("pricing and retention registration", () => {

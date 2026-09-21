@@ -78,4 +78,16 @@ describe("navigation", () => {
     expect(Object.keys(PAGE_BY_HREF).sort()).toEqual(navHrefs);
     expect(Object.keys(DOC_PAGES).sort()).toEqual(navHrefs);
   });
+
+  it("the home topic map links exactly the nav routes except the home page", () => {
+    const html = renderToStaticMarkup(<HomePage />);
+    const hrefs = [...html.matchAll(/<a href="(\/[^"]*)"/g)]
+      .map(([, href]) => href)
+      .sort();
+    expect(hrefs).toEqual(
+      NAV_ITEMS.map((item) => item.href)
+        .filter((href) => href !== "/")
+        .sort(),
+    );
+  });
 });

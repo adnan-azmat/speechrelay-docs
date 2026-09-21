@@ -1,4 +1,5 @@
 import type { DocPage } from "./blocks";
+import { PLAYGROUND_URL, WAITLIST_NOTICE } from "./shared";
 
 export const PRICING: DocPage = {
   title: "Pricing",
@@ -6,17 +7,14 @@ export const PRICING: DocPage = {
   description:
     "Planned SpeechRelay API pricing of $0.90 USD per audio-hour, billed on audio processed; the free playground for up to 2 speakers; and how soft quotas work.",
   blocks: [
-    {
-      kind: "paragraph",
-      text: "API access is not open yet. It is opening gradually; join the waitlist.",
-    },
+    { kind: "paragraph", text: WAITLIST_NOTICE },
     {
       kind: "paragraph",
       text: "The planned API price is $0.90 USD per audio-hour, billed on audio processed. One price covers every speaker count up to 4.",
     },
     {
       kind: "paragraph",
-      text: "The playground is free for recordings with up to 2 speakers. It needs you to sign in with Google or GitHub, and each account has a limited amount of free use; signing in again does not add more.",
+      text: `The [playground](${PLAYGROUND_URL}) is free for recordings with up to 2 speakers. It needs you to sign in with Google or GitHub, and each account has a limited amount of free use; signing in again does not add more.`,
     },
     {
       kind: "heading",

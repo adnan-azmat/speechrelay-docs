@@ -1,4 +1,5 @@
 import type { DocPage } from "./blocks";
+import { WAITLIST_NOTICE } from "./shared";
 
 export const QUICKSTART: DocPage = {
   title: "Quickstart",
@@ -6,10 +7,7 @@ export const QUICKSTART: DocPage = {
   description:
     "The shortest path to a first transcript: open a WebSocket to /v1/stream, create a multi-talker session, send 16 kHz PCM audio, read partial and final events.",
   blocks: [
-    {
-      kind: "paragraph",
-      text: "API access is not open yet. It is opening gradually; join the waitlist.",
-    },
+    { kind: "paragraph", text: WAITLIST_NOTICE },
     { kind: "heading", id: "steps", text: "Steps" },
     {
       kind: "list",
