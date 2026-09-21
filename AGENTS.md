@@ -243,6 +243,15 @@ this suite until the literal is updated by hand.
 **Pages export their full title from `pageTitle()`; the root layout has no `title.template`.**
 A template would append the site name a second time, and `tests/titles.test.ts` reads each page's `metadata.title` as the rendered title (#128).
 
+**A content test that reads raw block text sees inline-link markup.**
+Prose may write `[label](href)`; the article renderer turns it into an anchor, so
+a test matching `"playground is free"` against `page.blocks[].text` sees
+`[playground](url) is free` (#153). Strip the markup to its label in the test
+helper (`pageText` in `tests/retention.test.ts`) rather than rewording the copy
+or weakening the assertion. `rich()` accepts only relative paths and https, and
+rejects `//` and `/\` because a browser reads both as protocol-relative; the
+content-policy test still owns the origin rule for absolute URLs.
+
 <!-- BEGIN:nextjs-agent-rules -->
 
 # This is NOT the Next.js you know
