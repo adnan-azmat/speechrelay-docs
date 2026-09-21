@@ -1,0 +1,53 @@
+/* The documentation nav is the secondary band of the shared header (#121). It
+   reads as navigation, not page content: no bullets, none of base.css's list
+   indent, a size below the site nav, and muted group labels carrying the
+   structure. */
+.nav {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-2) var(--space-5);
+}
+.group {
+  display: flex;
+  flex: 0 0 auto;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+}
+.groupLabel {
+  color: var(--color-muted);
+  font-size: var(--text-sm);
+}
+.list {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: baseline;
+  gap: var(--space-1) var(--space-3);
+  margin: 0;
+  padding: 0;
+  list-style: none;
+}
+.link {
+  font-size: var(--text-sm);
+}
+/* The page a reader is on is not an action, so it takes ink rather than the
+   link green, and a weight change besides the colour. */
+.link[aria-current="page"] {
+  color: var(--color-text);
+  font-weight: 600;
+}
+@media (max-width: 40rem) {
+  /* Narrow: one scrolling line keeps the header shorter than the content it
+     precedes; above this width the groups wrap onto their own lines. The
+     negative margin keeps the first item aligned with the wordmark while the
+     padding gives the focus ring room inside the scrollport, and the thin
+     scrollbar is the only hint that more topics sit to the right. */
+  .nav {
+    flex-wrap: nowrap;
+    overflow-x: auto;
+    margin-inline: calc(var(--space-2) * -1);
+    padding: var(--space-2);
+    scrollbar-width: thin;
+  }
+}

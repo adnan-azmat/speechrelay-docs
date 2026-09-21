@@ -146,15 +146,15 @@ every absolute URL.
 
 ## Repo layout
 
-| path                       | what lives there                                                       |
-| -------------------------- | ---------------------------------------------------------------------- |
-| `src/app/`                 | Next.js 16 App Router — layout with nav, one route per page            |
-| `src/components/`          | The shared article renderer (presentation, no prose)                   |
-| `src/lib/content/`         | **All site prose**, one module per page — the only place copy may live |
-| `src/lib/nav.ts`           | The nav items, shared by the layout and the tests                      |
-| `src/design/`              | the shared design system and site header/footer                        |
-| `tests/`                   | Vitest: content rule, nav/page rendering, protocol facts               |
-| `.github/workflows/ci.yml` | CI on every push                                                       |
+| path                       | what lives there                                                        |
+| -------------------------- | ----------------------------------------------------------------------- |
+| `src/app/`                 | Next.js 16 App Router — layout with nav, one route per page             |
+| `src/components/`          | The shared article renderer and the navigation (presentation, no prose) |
+| `src/lib/content/`         | **All site prose**, one module per page — the only place copy may live  |
+| `src/lib/nav.ts`           | The nav items, shared by the layout and the tests                       |
+| `src/design/`              | the shared design system and site header/footer                         |
+| `tests/`                   | Vitest: content rule, nav/page rendering, protocol facts                |
+| `.github/workflows/ci.yml` | CI on every push                                                        |
 
 Page modules in `src/app/` may only export well-known members (default,
 metadata), so all prose lives in `src/lib/content/` — that is deliberate, so the

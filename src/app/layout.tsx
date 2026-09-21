@@ -1,6 +1,7 @@
 import type { Metadata } from "next";
 import type { ReactNode } from "react";
-import { DOCS_ORIGIN, NAV_ITEMS } from "@/lib/nav";
+import { DocsNav } from "@/components/docs-nav";
+import { DOCS_ORIGIN } from "@/lib/nav";
 import { SITE_TITLE } from "@/lib/page-title";
 import { AccountSignIn, SiteFooter, SiteHeader } from "@/design/site-chrome";
 import { siteHref } from "@/design/sites";
@@ -25,17 +26,7 @@ export default function RootLayout({
         <SiteHeader
           current="docs"
           account={<AccountSignIn href={`${siteHref("app")}/signin`} />}
-          secondaryNav={
-            <nav aria-label="Documentation">
-              <ul>
-                {NAV_ITEMS.map((item) => (
-                  <li key={item.href}>
-                    <a href={item.href}>{item.label}</a>
-                  </li>
-                ))}
-              </ul>
-            </nav>
-          }
+          secondaryNav={<DocsNav />}
         />
         <main id="main">{children}</main>
         <SiteFooter current="docs" />
