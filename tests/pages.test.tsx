@@ -6,6 +6,7 @@ import AuthenticationPage from "@/app/authentication/page";
 import StreamingPage from "@/app/streaming/page";
 import ErrorsPage from "@/app/errors/page";
 import LimitsPage from "@/app/limits/page";
+import EndpointsPage from "@/app/endpoints/page";
 import { QUICKSTART } from "@/lib/content";
 import { textOf } from "./helpers/html";
 import RootLayout from "@/app/layout";
@@ -190,5 +191,28 @@ describe("limits page", () => {
     // to a knob that does nothing.
     expect(text).not.toContain("DICON_MAX_PENDING_EVENTS");
     expect(text).toContain("A key with no quota set is unlimited, not zero.");
+  });
+});
+
+describe("service endpoints page (#158)", () => {
+  it("documents the endpoints the overview names and the deliberate 404s", () => {
+    const html = renderToStaticMarkup(<EndpointsPage />);
+    const text = textOf(html);
+    for (const path of [
+      "/health",
+      "/ready",
+      "/metrics",
+      "/v1/metadata",
+      "/v1/admin/drain",
+      "/openapi.json",
+    ]) {
+      expect(text, `missing ${path}`).toContain(path);
+    }
+    expect(text).toContain("unauthenticated");
+    expect(text).toContain(
+      "Do not expose this endpoint to the public Internet",
+    );
+    expect(html).toContain('href="/authentication"');
+    expect(html).toContain('href="/streaming"');
   });
 });

@@ -155,6 +155,43 @@ describe("API.md parity", () => {
     expect(text).toContain("quota exhausted");
   });
 
+  it("endpoints documents the probes, the metrics and metadata posture, and drain", () => {
+    const text = pageText("/endpoints");
+    const all = blockText("/endpoints");
+    for (const path of [
+      "/health",
+      "/ready",
+      "/metrics",
+      "/v1/metadata",
+      "/v1/admin/drain",
+    ]) {
+      expect(all, `missing ${path}`).toContain(path);
+    }
+    expect(all).toContain('{"status":"ok"}');
+    expect(text).toContain("`200`");
+    expect(text).toContain("`503`");
+    expect(all).toContain("dicon_auth_configured");
+    expect(all).toContain("auth_configured");
+    expect(all).toContain("DICON_DRAIN_TIMEOUT_SECONDS");
+    expect(text).toContain("loopback");
+    expect(text).toContain(
+      "Do not expose this endpoint to the public Internet",
+    );
+    for (const path of [
+      "/docs",
+      "/redoc",
+      "/openapi.json",
+      "/docs/oauth2-redirect",
+    ]) {
+      expect(all, `missing ${path}`).toContain(path);
+    }
+    expect(text).toContain("`404`");
+    // API.md marks the ApplicationHealthState key as not yet built or deployed;
+    // publishing it as current behaviour is the failure this issue guards
+    // against, so the site omits it and this pins the omission (#158).
+    expect(all).not.toContain("ApplicationHealthState");
+  });
+
   it("pricing no longer claims a running session is never interrupted", () => {
     const text = pageText("/pricing");
     expect(text).toContain("grace threshold");

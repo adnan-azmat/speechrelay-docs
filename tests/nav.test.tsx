@@ -10,6 +10,7 @@ import ResumePage from "@/app/resume/page";
 import BatchPage from "@/app/batch/page";
 import ErrorsPage from "@/app/errors/page";
 import LimitsPage from "@/app/limits/page";
+import EndpointsPage from "@/app/endpoints/page";
 import PricingPage from "@/app/pricing/page";
 import RetentionPage from "@/app/retention/page";
 import { DOC_PAGES } from "@/lib/content";
@@ -25,6 +26,7 @@ const PAGE_BY_HREF: Record<string, ComponentType> = {
   "/batch": BatchPage,
   "/errors": ErrorsPage,
   "/limits": LimitsPage,
+  "/endpoints": EndpointsPage,
   "/pricing": PricingPage,
   "/retention": RetentionPage,
 };
@@ -61,12 +63,13 @@ describe("navigation", () => {
     }
   });
 
-  it("nav, page modules and content modules agree on exactly the ten routes", () => {
+  it("nav, page modules and content modules agree on exactly the eleven routes", () => {
     const navHrefs = NAV_ITEMS.map((item) => item.href).sort();
     expect(navHrefs).toEqual([
       "/",
       "/authentication",
       "/batch",
+      "/endpoints",
       "/errors",
       "/limits",
       "/pricing",

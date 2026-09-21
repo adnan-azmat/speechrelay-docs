@@ -52,6 +52,7 @@ export const HOME: DocPage = {
         "[Batch](/batch) — whole-file compatibility for a WAV body in one request.",
         "[Ordering, bounds and errors](/errors) — delivery semantics, retryability and limits.",
         "[Limits](/limits) — the bounds a session is admitted and held under, and what the service does when one is reached.",
+        "[Service endpoints](/endpoints) — platform probes, metrics, metadata and the operator drain route.",
         "[Pricing](/pricing) — what the free playground offers and how to join the API waitlist.",
         "[Data retention](/retention) — how long audio, transcripts and related records are kept, and what is not stored.",
       ],

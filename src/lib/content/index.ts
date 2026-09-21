@@ -1,6 +1,7 @@
 import type { DocPage } from "./blocks";
 import { AUTHENTICATION } from "./authentication";
 import { BATCH } from "./batch";
+import { ENDPOINTS } from "./endpoints";
 import { ERRORS } from "./errors";
 import { HOME } from "./home";
 import { LIMITS } from "./limits";
@@ -14,6 +15,7 @@ export type { Block, DocPage } from "./blocks";
 export {
   AUTHENTICATION,
   BATCH,
+  ENDPOINTS,
   ERRORS,
   HOME,
   LIMITS,
@@ -33,6 +35,7 @@ export const DOC_PAGES: Record<string, DocPage> = {
   "/batch": BATCH,
   "/errors": ERRORS,
   "/limits": LIMITS,
+  "/endpoints": ENDPOINTS,
   "/pricing": PRICING,
   "/retention": RETENTION,
 };

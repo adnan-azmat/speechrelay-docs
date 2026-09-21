@@ -22,6 +22,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
       { href: "/batch", label: "Batch" },
       { href: "/errors", label: "Errors" },
       { href: "/limits", label: "Limits" },
+      { href: "/endpoints", label: "Service endpoints" },
     ],
   },
   {
