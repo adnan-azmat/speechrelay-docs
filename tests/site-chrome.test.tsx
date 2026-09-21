@@ -1,7 +1,12 @@
-import { describe, expect, it } from "vitest";
+import { describe, expect, it, vi } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { SiteFooter, SiteHeader } from "@/design/site-chrome";
 import { SITES } from "@/design/sites";
+
+// The site nav resolves the route while prerendering; this test has no router,
+// so it names the index route, where a site's own link is the current page.
+// The rule itself, and every other route, is pinned in speechrelay-www (#135).
+vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 describe("site chrome", () => {
   it("renders navigation only for live surfaces and marks the current surface", () => {
