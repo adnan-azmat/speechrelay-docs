@@ -4,7 +4,7 @@ import { DocsNav } from "@/components/docs-nav";
 import { DOCS_ORIGIN } from "@/lib/nav";
 import { SITE_TITLE } from "@/lib/page-title";
 import { AccountSignIn, SiteFooter, SiteHeader } from "@/design/site-chrome";
-import { siteHref } from "@/design/sites";
+import { LEGAL_LINKS, siteHref } from "@/design/sites";
 import "@/design/tokens.css";
 import "@/design/base.css";
 
@@ -29,7 +29,7 @@ export default function RootLayout({
           secondaryNav={<DocsNav />}
         />
         <main id="main">{children}</main>
-        <SiteFooter current="docs" />
+        <SiteFooter current="docs" legalLinks={LEGAL_LINKS} />
       </body>
     </html>
   );
