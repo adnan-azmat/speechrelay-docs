@@ -1,6 +1,6 @@
 "use client";
 
-import { useState } from "react";
+import { useEffect, useRef, useState, type RefObject } from "react";
 import styles from "./article.module.css";
 
 type CopyResult = { tone: "success" | "danger"; text: string };
@@ -30,9 +30,34 @@ export async function copyText(
   }
 }
 
-export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
-  const [result, setResult] = useState<CopyResult | null>(null);
+// A block becomes a tab stop only when part of it is off-screen: a short block
+// that fits would otherwise add a dead stop to the tab order (#143). The
+// comparison is extracted so the focusable and non-focusable branches can be
+// rendered and asserted without a DOM, which this repository's fast tier has
+// none of.
+export function overflows(size: {
+  scrollWidth: number;
+  clientWidth: number;
+}): boolean {
+  return size.scrollWidth > size.clientWidth;
+}
 
+export function CodeBlockView({
+  code,
+  lang,
+  result,
+  scrollable,
+  containerRef,
+  onCopy,
+}: {
+  code: string;
+  lang?: string;
+  result: CopyResult | null;
+  scrollable: boolean;
+  containerRef: RefObject<HTMLPreElement | null>;
+  onCopy: () => void;
+}) {
+  const label = lang ? `${lang} code sample` : "Code sample";
   return (
     <figure className={styles.codeBlock}>
       <div className={styles.codeBar}>
@@ -47,26 +72,57 @@ export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
           >
             {result?.text ?? ""}
           </span>
-          <button
-            type="button"
-            className={styles.copyButton}
-            onClick={async () =>
-              setResult(await copyText(code, navigator.clipboard))
-            }
-          >
+          <button type="button" className={styles.copyButton} onClick={onCopy}>
             Copy
           </button>
         </span>
       </div>
-      {/* A focused scroll container: a long line stays reachable by keyboard
-          at 375px, where the block scrolls instead of the page. */}
+      {/* Focus and the region role belong together: a keyboard reader can only
+          reach the part that is off-screen from inside the scrolling box, and a
+          bare focus stop with no role or name tells them nothing. A block that
+          fits gets neither. */}
       <pre
+        ref={containerRef}
         className={styles.code}
-        tabIndex={0}
-        aria-label={lang ? `${lang} code sample` : "Code sample"}
+        tabIndex={scrollable ? 0 : undefined}
+        role={scrollable ? "region" : undefined}
+        aria-label={scrollable ? label : undefined}
       >
         <code>{code}</code>
       </pre>
     </figure>
+  );
+}
+
+export function CodeBlock({ code, lang }: { code: string; lang?: string }) {
+  const [result, setResult] = useState<CopyResult | null>(null);
+  const [scrollable, setScrollable] = useState(false);
+  const containerRef = useRef<HTMLPreElement>(null);
+
+  useEffect(() => {
+    const element = containerRef.current;
+    if (!element) return;
+    const measure = () => setScrollable(overflows(element));
+    measure();
+    const observer = new ResizeObserver(measure);
+    observer.observe(element);
+    // A swapped font changes how wide the code is without changing the
+    // element's own box, so ResizeObserver alone would miss the transition
+    // from fitting to overflowing.
+    void document.fonts?.ready.then(measure);
+    return () => observer.disconnect();
+  }, []);
+
+  return (
+    <CodeBlockView
+      code={code}
+      lang={lang}
+      result={result}
+      scrollable={scrollable}
+      containerRef={containerRef}
+      onCopy={() => {
+        void copyText(code, navigator.clipboard).then(setResult);
+      }}
+    />
   );
 }

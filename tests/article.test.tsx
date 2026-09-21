@@ -1,7 +1,7 @@
 import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Article } from "@/components/article";
-import { copyText } from "@/components/code-block";
+import { CodeBlockView, copyText, overflows } from "@/components/code-block";
 import type { Block, DocPage } from "@/lib/content";
 import { NAV_ITEMS } from "@/lib/nav";
 
@@ -79,8 +79,46 @@ describe("article presentation (#122)", () => {
     expect(html).toContain(">json<");
     expect(html).toContain("<button");
     expect(html).toContain('role="status"');
+    // Nothing measured yet on the server, so the served markup carries no tab
+    // stop; the client component adds one only once it sees an overflow.
+    expect(html).not.toContain("tabindex");
+  });
+});
+
+describe("keyboard reachability of a scroll container (#143)", () => {
+  const code = '{"a":1}';
+
+  function block(scrollable: boolean) {
+    return renderToStaticMarkup(
+      <CodeBlockView
+        code={code}
+        lang="json"
+        result={null}
+        scrollable={scrollable}
+        containerRef={{ current: null }}
+        onCopy={() => {}}
+      />,
+    );
+  }
+
+  it("names a focusable container with a region role", () => {
+    const html = block(true);
     expect(html).toContain('tabindex="0"');
+    expect(html).toContain('role="region"');
     expect(html).toContain('aria-label="json code sample"');
+  });
+
+  it("leaves a fitting block out of the tab order", () => {
+    const html = block(false);
+    expect(html).not.toContain("tabindex");
+    expect(html).not.toContain('role="region"');
+    expect(html).not.toContain("aria-label");
+  });
+
+  it("treats a block as scrollable only when its content is wider than its box", () => {
+    expect(overflows({ scrollWidth: 420, clientWidth: 400 })).toBe(true);
+    expect(overflows({ scrollWidth: 400, clientWidth: 400 })).toBe(false);
+    expect(overflows({ scrollWidth: 0, clientWidth: 0 })).toBe(false);
   });
 });
 
