@@ -232,6 +232,13 @@ The playground runs only `mt_asr` with two speakers and the API is not open; `te
 **Pin protocol facts at the content layer.**
 `tests/protocol-parity.test.ts` asserts against `DOC_PAGES`; prove a new assertion by reverting the old wording and watching it fail.
 
+**The published error-code set is pinned by transcription because the contract is not vendored here.**
+`tests/protocol-parity.test.ts` holds the eighteen `public_error_codes` from
+`dicon_serve/contracts/v1/speechrelay-contracts.json` as a literal, with the
+contract's `supplier_revision` in the comment. This repository does not vendor
+the contract and its fast tier is offline, so a contract change does not fail
+this suite until the literal is updated by hand.
+
 **Pages export their full title from `pageTitle()`; the root layout has no `title.template`.**
 A template would append the site name a second time, and `tests/titles.test.ts` reads each page's `metadata.title` as the rendered title (#128).
 
