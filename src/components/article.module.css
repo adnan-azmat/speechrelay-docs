@@ -171,3 +171,36 @@
   outline: var(--focus-ring);
   outline-offset: var(--focus-ring-offset);
 }
+
+@media print {
+  .article {
+    display: block;
+  }
+
+  .codeBlock {
+    margin-block: var(--space-3);
+    break-inside: auto;
+  }
+
+  /* Printed code has no scrollbar: wrap long lines without changing the source. */
+  .codeBlock pre {
+    white-space: pre-wrap;
+    overflow-wrap: anywhere;
+    overflow: visible;
+    break-inside: auto;
+  }
+
+  .codeControls {
+    display: none;
+  }
+
+  /* A closed supporting helper still belongs to the printed document. */
+  .codeDisclosure::details-content {
+    content-visibility: visible;
+    display: block;
+  }
+
+  .codeDisclosure > :not(summary) {
+    display: block;
+  }
+}
