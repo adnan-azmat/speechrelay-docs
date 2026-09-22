@@ -84,9 +84,12 @@ describe("navigation", () => {
 
   it("the home topic map links exactly the nav routes except the home page", () => {
     const html = renderToStaticMarkup(<HomePage />);
-    // The previous/next pager renders on every page, including this one, so
-    // the topic map itself is what is counted here (#122).
-    const hrefs = [...html.matchAll(/<a href="(\/[^"]*)"[^>]*>/g)]
+    // Count only the topic map: entry-path links and the pager also link to
+    // topics, but must not hide a missing or duplicate map entry.
+    const mapStart = html.indexOf('id="in-this-documentation"');
+    expect(mapStart).toBeGreaterThan(-1);
+    const map = html.slice(mapStart, html.indexOf("</ul>", mapStart));
+    const hrefs = [...map.matchAll(/<a href="(\/[^"]*)"[^>]*>/g)]
       .filter(
         ([tag]) => !tag.includes('rel="prev"') && !tag.includes('rel="next"'),
       )

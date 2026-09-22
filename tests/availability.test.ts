@@ -3,6 +3,8 @@ import { createElement } from "react";
 import { renderToStaticMarkup } from "react-dom/server";
 import HomePage from "@/app/page";
 import PricingPage from "@/app/pricing/page";
+import { HOME } from "@/lib/content/home";
+import { PLAYGROUND_URL, WAITLIST_URL } from "@/lib/content/shared";
 import { textOf } from "./helpers/html";
 
 // The home page used to say "Two modes are offered", which read as if
@@ -48,5 +50,31 @@ describe("home page availability", () => {
 
   it("does not present both modes as simply offered", () => {
     expect(text).not.toContain("Two modes are offered");
+  });
+});
+
+describe("overview entry paths (#209)", () => {
+  it("puts evaluation and authorized integration before protocol and operator reference", () => {
+    const headings = HOME.blocks.filter((block) => block.kind === "heading");
+    expect(headings.slice(0, 2).map((heading) => heading.text)).toEqual([
+      "Try the playground",
+      "Integrate with the API",
+    ]);
+    expect(
+      headings.find((heading) => heading.id === "getting-a-key")?.text,
+    ).toBe("Operator reference");
+    expect(headings.map((heading) => heading.id)).toEqual(
+      expect.arrayContaining([
+        "availability",
+        "what-it-does",
+        "getting-a-key",
+        "in-this-documentation",
+      ]),
+    );
+    expect(text).toContain("Integration requires authorized API access");
+    const html = renderToStaticMarkup(createElement(HomePage));
+    expect(html).toContain(`href="${PLAYGROUND_URL}"`);
+    expect(html).toContain(`href="${WAITLIST_URL}"`);
+    expect(html).toContain('href="/quickstart"');
   });
 });

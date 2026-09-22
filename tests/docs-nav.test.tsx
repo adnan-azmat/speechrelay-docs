@@ -56,3 +56,21 @@ describe("docs navigation (#121)", () => {
     expect(html.match(/<li>/g)).toHaveLength(NAV_ITEMS.length);
   });
 });
+
+describe("mobile topic disclosure (#209)", () => {
+  it("serves a closed native disclosure with the current topic and all links", () => {
+    for (const item of NAV_ITEMS) {
+      const html = renderToStaticMarkup(<DocsNavList current={item.href} />);
+      expect(html).toMatch(/<details[^>]*>/);
+      expect(html).not.toMatch(/<details[^>]*\bopen(?:[ =>])/);
+      expect(html).toContain(`Documentation topics — ${item.label}</summary>`);
+      const content = html.slice(
+        html.indexOf("</summary>"),
+        html.indexOf("</details>"),
+      );
+      expect(
+        [...content.matchAll(/<a href="([^"]+)"/g)].map((match) => match[1]),
+      ).toEqual(NAV_ITEMS.map((item) => item.href));
+    }
+  });
+});

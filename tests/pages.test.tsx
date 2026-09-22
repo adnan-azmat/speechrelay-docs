@@ -77,13 +77,14 @@ describe("quickstart page", () => {
     expect(text).toContain("16 kHz");
   });
 
-  it("carries a complete, language-labelled client example (#180)", () => {
+  it("carries a language-labelled browser streaming helper (#180, #208)", () => {
     const html = renderToStaticMarkup(<QuickstartPage />);
     const text = textOf(html);
-    expect(text).toContain('new WebSocket(url + "/v1/stream", "dicon.v1")');
+    expect(text).toContain("Browser streaming helper");
+    expect(text).toContain("new WebSocket(url, protocols)");
     expect(text).toContain('type: "session.create"');
     expect(text).toContain('type: "stream.start"');
-    expect(text).toContain('type: "stream.end"');
+    expect(html).toContain("type: &quot;stream.end&quot;");
     expect(text).toContain("transcript.partial");
     expect(text).toContain("transcript.final");
     expect(html).toContain(">javascript<");

@@ -5,8 +5,30 @@ export const HOME: DocPage = {
   title: "SpeechRelay",
   lede: "SpeechRelay is a streaming speech-to-text API: audio goes in over a WebSocket connection and transcript events come back over the same connection.",
   description:
-    "SpeechRelay is a streaming speech-to-text API: send audio over one WebSocket connection and receive transcript events on it. What it does and how keys work.",
+    "Try SpeechRelay’s free playground or explore authorized API integration: WebSocket setup, transcript events, errors and limits.",
   blocks: [
+    { kind: "heading", id: "availability", text: "Try the playground" },
+    {
+      kind: "paragraph",
+      text: `Use the [free playground](${PLAYGROUND_URL}) to evaluate transcription without an API integration. It runs \`mt_asr\` with up to 2 speakers per recording and has limited availability.`,
+    },
+    {
+      kind: "paragraph",
+      text: "The playground needs you to sign in with Google or GitHub. It is free, and each account has a limited amount of free use; signing in again does not add more. `ts_asr` and speaker counts above 2 are documented here but are not available in the playground yet.",
+    },
+    {
+      kind: "heading",
+      id: "integrate-with-the-api",
+      text: "Integrate with the API",
+    },
+    {
+      kind: "paragraph",
+      text: `These pages document the protocol; they are not an offer of open access. ${WAITLIST_NOTICE}`,
+    },
+    {
+      kind: "paragraph",
+      text: "Integration requires authorized API access. If you already have it, start with the [Quickstart](/quickstart) to create a session and receive a transcript. Use [Streaming](/streaming) for the full stream protocol.",
+    },
     { kind: "heading", id: "what-it-does", text: "What it does" },
     {
       kind: "paragraph",
@@ -16,19 +38,7 @@ export const HOME: DocPage = {
       kind: "paragraph",
       text: "The service exposes `/health`, `/ready`, `/metrics`, `/v1/metadata`, session creation, the bidirectional WebSocket stream, and a whole-file compatibility endpoint.",
     },
-    { kind: "heading", id: "availability", text: "Availability" },
-    {
-      kind: "paragraph",
-      text: [
-        "These pages document the protocol; they are not an offer of open access.",
-        WAITLIST_NOTICE,
-        `The [free playground](${PLAYGROUND_URL}) has limited availability.`,
-        "Without API access, the playground is the way to get a transcript: it runs `mt_asr` with up to 2 speakers per recording.",
-        "The playground needs you to sign in with Google or GitHub. It is free, and each account has a limited amount of free use; signing in again does not add more.",
-        "`ts_asr` and speaker counts above 2 are documented here but are not available in the playground yet.",
-      ].join(" "),
-    },
-    { kind: "heading", id: "getting-a-key", text: "Getting a key" },
+    { kind: "heading", id: "getting-a-key", text: "Operator reference" },
     {
       kind: "paragraph",
       text: "Authentication comes in two forms. An operator can configure one shared credential for a whole fleet, delivered to the worker as a credential file and rotatable without causing authorization failures. Issued keys are the per-customer form: each one carries scopes, an optional expiry and the project it is attributed to, and each can be revoked. Revocation is not instant — it takes effect within the verification cache window plus storage propagation.",
@@ -45,7 +55,7 @@ export const HOME: DocPage = {
     {
       kind: "list",
       items: [
-        "[Quickstart](/quickstart) — the shortest path to a first transcript.",
+        "[Quickstart](/quickstart) — create a session and receive a transcript with authorized API access.",
         "[Authentication](/authentication) — how the credential is configured, checked and rotated, and how failures surface.",
         "[Streaming](/streaming) — the production create-and-stream path and the stream protocol.",
         "[Resume](/resume) — reattaching a dropped client to the same worker instance.",
