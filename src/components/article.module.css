@@ -155,3 +155,19 @@
 .article li {
   margin: var(--space-1) 0;
 }
+
+/* Long supporting helpers stay available without dominating the first read. */
+.codeDisclosure {
+  min-width: 0;
+}
+.codeDisclosure > summary {
+  min-height: var(--control-height);
+  padding-block: var(--space-3);
+  color: var(--color-accent);
+  font-weight: 600;
+  cursor: pointer;
+}
+.codeDisclosure > summary:focus-visible {
+  outline: var(--focus-ring);
+  outline-offset: var(--focus-ring-offset);
+}

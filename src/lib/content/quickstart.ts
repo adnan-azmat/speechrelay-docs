@@ -1,3 +1,4 @@
+import { QUICKSTART_CLIENT_SOURCE } from "../examples/quickstart-client";
 import type { DocPage } from "./blocks";
 import { PLAYGROUND_URL, WAITLIST_NOTICE } from "./shared";
 
@@ -56,20 +57,38 @@ export const QUICKSTART: DocPage = {
     {
       kind: "heading",
       id: "complete-client-example",
-      text: "A complete client example",
+      text: "Browser streaming helper",
     },
     {
       kind: "paragraph",
-      text: "The steps above in one browser client. It opens the stream, creates the session, sends audio and keeps each speaker's text as the append-only partials arrive.",
+      text: "You supply the audio capture and PCM chunks; this helper handles the stream. Pass an authorized WebSocket URL including `/v1/stream`, a token when required, and your 16 kHz mono signed 16-bit PCM chunks. It does not capture or convert audio.",
+    },
+    {
+      kind: "paragraph",
+      text: "Copy the complete helper below once, then call `transcribePcm` with your endpoint, credential and audio chunks. It returns received transcripts even if the connection fails. Check `error` before treating the result as complete.",
     },
     {
       kind: "code",
       lang: "javascript",
-      code: '// url is the worker origin; the stream path is /v1/stream.\nconst socket = new WebSocket(url + "/v1/stream", "dicon.v1");\nconst words = new Map(); // speaker -> committed words\nconst open = new Map(); // speaker -> in-flight word\n\nsocket.addEventListener("open", () => {\n  socket.send(\n    JSON.stringify({\n      type: "session.create",\n      protocol_version: "1.0",\n      mode: "mt_asr",\n      expected_num_speakers: "auto",\n    })\n  );\n});\n\nsocket.addEventListener("message", (event) => {\n  const message = JSON.parse(event.data);\n  if (message.type === "session.accepted") {\n    socket.send(JSON.stringify({ type: "stream.start" }));\n  } else if (message.type === "transcript.partial") {\n    const committed = words.get(message.speaker) ?? [];\n    if (committed.length !== message.stable_prefix_words) {\n      committed.push("[gap]");\n    }\n    words.set(message.speaker, committed.concat(message.appended));\n    open.set(message.speaker, message.open_word);\n  } else if (message.type === "transcript.final") {\n    // The final carries this speaker\'s complete text and never revises, so it\n    // settles any gap left by a missed partial.\n    open.delete(message.speaker);\n  } else if (message.type === "session.completed") {\n    socket.close();\n  }\n});\n\n// Binary messages are little-endian signed 16-bit mono PCM at 16 kHz; any\n// chunk boundary on a complete sample is accepted. Call sendAudio for each\n// chunk your capture produces, then finish:\nfunction sendAudio(chunk) {\n  socket.send(chunk);\n}\nfunction finish() {\n  socket.send(JSON.stringify({ type: "stream.end" }));\n}',
+      code: "const result = await transcribePcm(url, token, pcmChunks);\n// result.transcripts: a Map of speaker IDs to received transcript updates.\n// result.error: null on normal completion, otherwise a safe error message.",
+    },
+    {
+      kind: "code",
+      lang: "javascript",
+      disclosure: "Complete stream helper — expand to copy",
+      code: QUICKSTART_CLIENT_SOURCE,
     },
     {
       kind: "paragraph",
-      text: "Browsers cannot set an `Authorization` header on a WebSocket. They may offer `bearer.<token>` in the subprotocol list alongside `dicon.v1` instead; the authentication page describes both forms.",
+      text: "Await `ready` before `sendAudio(Int16Array)` or `finish()`. The helper waits for acceptance, sends `stream.start`, and then resolves `ready`. `finish()` sends `stream.end` once; `dispose()` detaches handlers and closes the socket. This example uses an acceptance deadline and does not retry automatically.",
+    },
+    {
+      kind: "paragraph",
+      text: "`onTranscript` receives `{speaker, text, final, incomplete}`: helper output fields, not new wire fields. A missed partial marks the speaker incomplete until final `text` replaces the display. `onError` receives a safe message; `onComplete` runs on normal completion. Keep received output on failure; this helper does not reconstruct chronological turns.",
+    },
+    {
+      kind: "paragraph",
+      text: "Browsers cannot set an `Authorization` header on a WebSocket. They may offer `bearer.<token>` in the subprotocol list alongside `dicon.v1` instead; the authentication page describes both forms. Optional credentials in the protocol do not mean anonymous public access is available. Never put a token in the URL.",
     },
     {
       kind: "paragraph",

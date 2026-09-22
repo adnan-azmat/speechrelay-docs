@@ -116,7 +116,14 @@ function BlockView({ block }: { block: Block }) {
       return block.ordered ? <ol>{items}</ol> : <ul>{items}</ul>;
     }
     case "code":
-      return <CodeBlock code={block.code} lang={block.lang} />;
+      return block.disclosure ? (
+        <details className={styles.codeDisclosure}>
+          <summary>{block.disclosure}</summary>
+          <CodeBlock code={block.code} lang={block.lang} />
+        </details>
+      ) : (
+        <CodeBlock code={block.code} lang={block.lang} />
+      );
   }
 }
 
