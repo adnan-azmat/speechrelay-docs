@@ -1,4 +1,4 @@
-import type { Metadata } from "next";
+import type { Metadata, Viewport } from "next";
 import type { ReactNode } from "react";
 import { DocsNav } from "@/components/docs-nav";
 import { DOCS_ORIGIN } from "@/lib/nav";
@@ -13,6 +13,14 @@ export const metadata: Metadata = {
   title: SITE_TITLE,
   description:
     "Documentation for SpeechRelay, the streaming speech-to-text API: quickstart, authentication, the stream protocol, and error handling.",
+};
+
+// The browser's own chrome and the platform's form and scrollbar colours:
+// paper mode, whatever the system setting is. The value is --color-bg in
+// src/design/tokens.css, and tests/viewport.test.ts fails if the two drift.
+export const viewport: Viewport = {
+  themeColor: "#f4f2ec",
+  colorScheme: "light",
 };
 
 export default function RootLayout({
