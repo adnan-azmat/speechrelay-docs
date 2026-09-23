@@ -61,7 +61,9 @@ centrally.
 | `pnpm check-bundle` | first-load JavaScript per prerendered route against the committed budget; needs `pnpm build` first |
 
 CI runs install with a frozen lockfile, then format:check, lint, typecheck,
-test and build, plus text hygiene on changed files, on every push.
+test and build, plus text hygiene on changed files, on every push to `main`
+and every pull request. The Dependency audit runs weekly and when
+`package.json` or the lockfile changes.
 
 - The doctor reports anything it cannot verify as **unknown or stale, never
   success**. Run it at session start.
@@ -154,7 +156,7 @@ every absolute URL.
 | `src/lib/nav.ts`           | The nav items, shared by the layout and the tests                       |
 | `src/design/`              | the shared design system and site header/footer                         |
 | `tests/`                   | Vitest: content rule, nav/page rendering, protocol facts                |
-| `.github/workflows/ci.yml` | CI on every push                                                        |
+| `.github/workflows/ci.yml` | CI on `main` and PRs                                                    |
 
 Page modules in `src/app/` may only export well-known members (default,
 metadata), so all prose lives in `src/lib/content/` — that is deliberate, so the
