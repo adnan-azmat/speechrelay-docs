@@ -66,14 +66,13 @@ function listedCodes(route: string): string[] {
 
 describe("API.md parity", () => {
   it("authentication documents the entitlement scopes and stream refusal", () => {
-    const text = pageText("/authentication");
+    const text = `${pageText("/authentication")}\n${blockText("/authentication")}`;
     for (const scope of [
       "mode_mt",
       "mode_ts",
       "speakers_1",
       "speakers_4",
       "store_content",
-      "surface_playground",
     ]) {
       expect(text, scope).toContain(scope);
     }
@@ -165,7 +164,7 @@ describe("API.md parity", () => {
     expect(text).toContain("/v1/sessions/{session_id}/stream");
   });
 
-  it("endpoints documents the probes, the metrics and metadata posture, and drain", () => {
+  it("endpoints documents the probes, names the operator routes, and the 404s", () => {
     const text = pageText("/endpoints");
     const all = blockText("/endpoints");
     for (const path of [
@@ -180,13 +179,7 @@ describe("API.md parity", () => {
     expect(all).toContain('{"status":"ok"}');
     expect(text).toContain("`200`");
     expect(text).toContain("`503`");
-    expect(all).toContain("dicon_auth_configured");
-    expect(all).toContain("auth_configured");
-    expect(all).toContain("DICON_DRAIN_TIMEOUT_SECONDS");
-    expect(text).toContain("loopback");
-    expect(text).toContain(
-      "Do not expose this endpoint to the public Internet",
-    );
+    expect(text).toContain("`admin` scope");
     for (const path of [
       "/docs",
       "/redoc",
@@ -202,11 +195,11 @@ describe("API.md parity", () => {
     expect(all).not.toContain("ApplicationHealthState");
   });
 
-  it("pricing states both quota checks rather than an admission-only check", () => {
+  // Quotas are explained once, on Limits (#230); Pricing summarises and links.
+  it("pricing summarises the soft quota without an admission-only claim", () => {
     const text = pageText("/pricing");
-    expect(text).toContain("refused at admission");
-    expect(text).toContain("processed audio");
     expect(text).toContain("grace threshold");
+    expect(text).toContain("(/limits#quotas)");
     expect(text).not.toContain("not interrupted");
     expect(text).not.toContain("checked when a session is admitted");
   });

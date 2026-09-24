@@ -56,8 +56,7 @@ describe("home page", () => {
     expect(text).toContain("SpeechRelay");
     expect(text).toContain("mt_asr");
     expect(text).toContain("ts_asr");
-    expect(text).toContain("one shared credential for a whole fleet");
-    expect(text).toContain("can be revoked");
+    expect(text).toContain("dicon.v1");
   });
 
   it("indexes the four documentation pages", () => {
@@ -122,7 +121,6 @@ describe("authentication page", () => {
     const html = renderToStaticMarkup(<AuthenticationPage />);
     const text = textOf(html);
     expect(text).toContain("Authorization");
-    expect(text).toContain("constant time");
     expect(html).toContain("srk_&lt;16&gt;_&lt;32&gt;");
     expect(text).toContain("abcdefghijklmnopqrstuvwxyz234567");
     expect(text).toContain("exactly once");
@@ -143,7 +141,7 @@ describe("authentication page", () => {
     expect(text).toContain("empty scope set means unrestricted");
     expect(text).toContain("asr");
     expect(text).toContain("admin");
-    expect(text).toContain("fresh clock");
+    expect(text).toContain("checked on every request");
     expect(text).toContain("Revocation is not instant");
   });
 
@@ -201,16 +199,19 @@ describe("errors page", () => {
     expect(text).toContain("never silently dropped");
     expect(text).toContain("retryable");
     expect(text).toContain("validation and internal failures are not");
-    expect(text).toContain("filesystem/model internals");
+    expect(text).toContain(
+      "never contain server file paths or model internals",
+    );
   });
 });
 
 describe("limits page", () => {
   it("states the shipped session bounds and quota behaviour", () => {
     const text = textOf(renderToStaticMarkup(<LimitsPage />));
-    expect(text).toContain("DICON_MAX_AUDIO_SECONDS");
-    expect(text).toContain("3600");
-    expect(text).toContain("DICON_MAX_ENROLLMENT_SECONDS");
+    expect(text).toContain("3600 seconds");
+    expect(text).toContain("Send all 12");
+    // Operator configuration names left the public docs (#230).
+    expect(text).not.toMatch(/DICON_/);
     expect(text).toContain("quota_exhausted");
     // Guard against re-introducing DICON_MAX_PENDING_EVENTS: the config
     // field exists but no such environment variable is wired in
@@ -236,10 +237,8 @@ describe("service endpoints page (#158)", () => {
       expect(text, `missing ${path}`).toContain(path);
     }
     expect(text).toContain("unauthenticated");
-    expect(text).toContain(
-      "Do not expose this endpoint to the public Internet",
-    );
+    expect(text).toContain("not part of the customer API");
     expect(html).toContain('href="/authentication"');
-    expect(html).toContain('href="/streaming"');
+    expect(html).toContain('href="/streaming#server-events"');
   });
 });

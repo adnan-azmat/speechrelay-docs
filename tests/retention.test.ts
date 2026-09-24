@@ -59,28 +59,26 @@ describe("pricing page", () => {
     expect(combined.toLowerCase()).toContain("audio processed");
   });
 
-  it("states a null quota means unlimited, and that the quota is soft", () => {
+  it("states a key without a quota is unlimited, and that the quota is soft", () => {
     const text = pageText("/pricing").toLowerCase();
-    expect(text).toContain("null");
     expect(text).toContain("unlimited");
     expect(text).toContain("soft");
-  });
-
-  it("states the meter is cumulative, never a delta", () => {
-    const text = pageText("/pricing").toLowerCase();
-    expect(text).toContain("cumulative");
-    expect(text).toContain("never a delta");
   });
 
   it("keeps the prices-may-change disclaimer", () => {
     expect(pageText("/pricing").toLowerCase()).toContain("prices may change");
   });
 
-  it("keeps API access on the waitlist in each API document", () => {
-    for (const route of ["/pricing", "/limits", "/quickstart"]) {
-      const text = pageText(route).toLowerCase();
-      expect(text, route).toContain("api access is not open yet");
-      expect(text, route).toContain("waitlist");
+  // The waitlist link lives on the Overview only (#230); the API pages that
+  // mention a price or a key still say access is not open and link there.
+  it("says API access is not open on each API document that assumes a key", () => {
+    for (const route of ["/pricing", "/quickstart"]) {
+      const page = DOC_PAGES[route]!;
+      const text = page.blocks
+        .map((block) => ("text" in block ? block.text : ""))
+        .join("\n");
+      expect(text.toLowerCase(), route).toContain("api access is not open yet");
+      expect(text, route).toContain("(/#integrate-with-the-api)");
     }
   });
 

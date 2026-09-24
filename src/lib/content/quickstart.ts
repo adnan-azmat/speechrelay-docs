@@ -1,30 +1,51 @@
 import { QUICKSTART_CLIENT_SOURCE } from "../examples/quickstart-client";
+import { QUICKSTART_WAV_SOURCE } from "../examples/quickstart-wav";
 import type { DocPage } from "./blocks";
-import { PLAYGROUND_URL, WAITLIST_NOTICE } from "./shared";
 
 export const QUICKSTART: DocPage = {
   title: "Quickstart",
-  lede: "The shortest path to a first transcript: one WebSocket connection in multi-talker mode.",
+  lede: "For developers with an API key who want a first transcript. By the end you will have streamed a WAV file and printed each speaker's text.",
   description:
-    "The shortest path to a first transcript: open a WebSocket to /v1/stream, create a multi-talker session, send 16 kHz PCM audio, read partial and final events.",
+    "Stream a WAV file to /v1/stream with a short Node.js script, print each speaker's final text, then see what each step of the protocol does.",
   blocks: [
-    { kind: "paragraph", text: WAITLIST_NOTICE },
     {
       kind: "paragraph",
-      text: `The [free playground](${PLAYGROUND_URL}) runs \`mt_asr\` with up to 2 speakers and has limited availability; it needs a Google or GitHub sign-in. It is the way to get a transcript before API access opens.`,
+      text: "You need an API key and your stream URL, which ends in `/v1/stream`. API access is not open yet; the [Overview](/#integrate-with-the-api) says how to get it.",
     },
-    { kind: "heading", id: "steps", text: "Steps" },
+    {
+      kind: "heading",
+      id: "transcribe-a-wav-file",
+      text: "Transcribe a WAV file",
+    },
+    {
+      kind: "paragraph",
+      text: "Save this as `transcribe.mjs` and run it with Node.js 22 or later (`node --version`). The WAV file must hold 16 kHz little-endian signed 16-bit mono PCM; the script stops if it does not, and ffmpeg can convert any recording:",
+    },
+    {
+      kind: "code",
+      lang: "text",
+      code: "ffmpeg -i recording.m4a -ar 16000 -ac 1 -c:a pcm_s16le meeting.wav",
+    },
+    {
+      kind: "code",
+      lang: "javascript",
+      code: QUICKSTART_WAV_SOURCE,
+    },
+    {
+      kind: "code",
+      lang: "text",
+      code: "SPEECHRELAY_URL=<your stream URL> SPEECHRELAY_KEY=<your key> node transcribe.mjs meeting.wav",
+    },
+    { kind: "heading", id: "steps", text: "What the script does" },
     {
       kind: "list",
       ordered: true,
       items: [
-        "Open a WebSocket connection to `/v1/stream` with the subprotocol `dicon.v1`. When a credential is configured, send it in the `Authorization` header.",
-        "Send a `session.create` message.",
-        "Wait for `session.accepted`, which carries stable session and request IDs and the initial lifecycle state.",
-        'Send `{"type":"stream.start"}`.',
-        "Send audio as binary messages: little-endian signed 16-bit mono PCM at 16 kHz. Any chunk boundary that falls on complete samples is accepted.",
-        "Receive `transcript.partial` events as speech is transcribed, then `transcript.final` with each speaker's complete text.",
-        'Send `{"type":"stream.end"}`. The session flushes, ends with exactly one terminal event, and the server closes with `1000` on normal completion. The streaming page lists the other close codes.',
+        "Connects to your stream URL, offering the subprotocol `dicon.v1` and the key as `bearer.<key>`. [Authentication](/authentication) covers both ways to send a key.",
+        "Sends `session.create` and waits for `session.accepted`, which carries the session and request IDs.",
+        "Sends `stream.start`, then the audio as binary messages. It sends one second of audio each second because one message may carry at most 2 seconds and at most 8 seconds may wait on the server ([Limits](/limits)).",
+        "Prints each `transcript.final`: the speaker label and that speaker's complete text.",
+        "Sends `stream.end`. The server finishes, sends `session.completed` and closes with `1000`.",
       ],
     },
     {
@@ -34,25 +55,16 @@ export const QUICKSTART: DocPage = {
     },
     {
       kind: "paragraph",
-      text: '`mode` is `mt_asr` for multi-talker sessions and `ts_asr` to follow one enrolled speaker; `expected_num_speakers` is `"auto"` or an integer 1 to 4.',
+      text: '`mode` is `mt_asr` or `ts_asr`, and `expected_num_speakers` is `"auto"` or an integer from 1 to 4. `mt_asr` transcribes everyone in the conversation and labels each speaker; `ts_asr` follows one person whose voice you enroll first.',
     },
+    { kind: "heading", id: "next-steps", text: "Next steps" },
     {
-      kind: "heading",
-      id: "reading-partials",
-      text: "Reading partial transcripts",
-    },
-    {
-      kind: "paragraph",
-      text: "Partials are append-only deltas, not the transcript so far. Keep the committed words you hold; when a partial arrives, check `stable_prefix_words` against your count, append `appended`, and replace your in-flight word with `open_word` (an empty string means there is none).",
-    },
-    {
-      kind: "code",
-      lang: "json",
-      code: '{"type":"transcript.partial","speaker":"speaker_0","revision":7,\n "stable_prefix_words":42,"appended":["quick","brown"],"open_word":"fo",\n "audio_end_s":12.4}',
-    },
-    {
-      kind: "paragraph",
-      text: "Final text never revises. If your committed count does not equal `stable_prefix_words`, you missed a partial under backpressure: render a gap and wait for `transcript.final`, which is never dropped.",
+      kind: "list",
+      items: [
+        "Show text while people talk: read `transcript.partial` as [Streaming](/streaming#partial-transcripts) describes.",
+        "Follow one speaker: in `ts_asr`, send `enrollment.submit` before `stream.start` ([Streaming](/streaming#target-speaker-enrollment)).",
+        "Handle failures: a wrong key fails the connection with HTTP `401` before it opens, and other problems arrive as `error` events. [Errors](/errors) says which codes to retry.",
+      ],
     },
     {
       kind: "heading",
@@ -61,11 +73,7 @@ export const QUICKSTART: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "You supply the audio capture and PCM chunks; this helper handles the stream. Pass an authorized WebSocket URL including `/v1/stream`, a token when required, and your 16 kHz mono signed 16-bit PCM chunks. It does not capture or convert audio.",
-    },
-    {
-      kind: "paragraph",
-      text: "Copy the complete helper below once, then call `transcribePcm` with your endpoint, credential and audio chunks. It returns received transcripts even if the connection fails. Check `error` before treating the result as complete.",
+      text: "For a browser app that already captures 16 kHz mono PCM, this helper runs the stream, applies partials and reports errors. It does not capture or convert audio. Call it with your stream URL, key and chunks, and check `error` before treating the result as complete:",
     },
     {
       kind: "code",
@@ -80,19 +88,11 @@ export const QUICKSTART: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "Await `ready` before `sendAudio(Int16Array)` or `finish()`. The helper waits for acceptance, sends `stream.start`, and then resolves `ready`. `finish()` sends `stream.end` once; `dispose()` detaches handlers and closes the socket. This example uses an acceptance deadline and does not retry automatically.",
+      text: "For finer control, `createSpeechRelayStream` returns `ready`, `sendAudio(Int16Array)`, `finish()` and `dispose()`; await `ready` before sending. `onTranscript` receives `{speaker, text, final, incomplete}`, which are helper fields, not wire fields: `incomplete` marks a missed partial until the final text arrives. The helper does not retry.",
     },
     {
       kind: "paragraph",
-      text: "`onTranscript` receives `{speaker, text, final, incomplete}`: helper output fields, not new wire fields. A missed partial marks the speaker incomplete until final `text` replaces the display. `onError` receives a safe message; `onComplete` runs on normal completion. Keep received output on failure; this helper does not reconstruct chronological turns.",
-    },
-    {
-      kind: "paragraph",
-      text: "Browsers cannot set an `Authorization` header on a WebSocket. They may offer `bearer.<token>` in the subprotocol list alongside `dicon.v1` instead; the authentication page describes both forms. Optional credentials in the protocol do not mean anonymous public access is available. Never put a token in the URL.",
-    },
-    {
-      kind: "paragraph",
-      text: "Target-speaker mode adds one step before `stream.start`: an `enrollment.submit` message carrying the voice to follow. The streaming page covers the full protocol.",
+      text: "The helper sends the key in the subprotocol list because a browser cannot set a header on a WebSocket. Never put a key in the URL.",
     },
   ],
 };

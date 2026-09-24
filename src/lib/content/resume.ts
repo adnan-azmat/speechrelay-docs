@@ -2,26 +2,26 @@ import type { DocPage } from "./blocks";
 
 export const RESUME: DocPage = {
   title: "Resume",
-  lede: "Reattach a dropped client to the same worker instance and receive the events it missed — off by default.",
+  lede: "For clients that must survive a dropped connection. By the end you will know how to reattach to a session and receive the events you missed, where the service enables it.",
   description:
     "Reattach a dropped client to the same worker instance and replay the events it missed with last_seq: the grace window and refusal close codes. Off by default.",
   blocks: [
+    {
+      kind: "paragraph",
+      text: "Resume is off by default and works only where the service you connect to enables it. When it is off, a reconnect with `last_seq` is refused with `4400`.",
+    },
     {
       kind: "heading",
       id: "reattach-and-replay",
       text: "Reattach and replay",
     },
     {
-      kind: "paragraph",
-      text: "When the worker has resume enabled (`DICON_SESSION_RESUME`; off by default), a client whose transport dropped may reattach to the same worker instance and receive the events it missed:",
-    },
-    {
       kind: "list",
       ordered: true,
       items: [
-        "Reconnect to `/v1/sessions/{session_id}/stream?last_seq=N` with subprotocol `dicon.v1`, where `N` is the last `seq` the client processed. The handshake requires the same `Authorization` header as any fresh connection — a session id is a public identifier, never a bearer token.",
-        "The server replays every retained event with `seq` strictly greater than `N`, in order, with no duplicates and no gaps, then sends one `session.resumed` event carrying `replayed_events`, then live events. `seq` remains monotonically increasing across the whole session.",
-        "Retention is a bounded ring: the last `DICON_RESUME_BUFFER_EVENTS` events per session. If an event after `N` is no longer retained, or `N` is beyond the newest event, the server refuses explicitly: it sends an `error` event saying so and closes with code `4410`. It never replays a partial history; the client must start a new session.",
+        "Reconnect to `/v1/sessions/{session_id}/stream?last_seq=N` with the subprotocol `dicon.v1` and the same key, where `N` is the last `seq` you processed. A session id is not a key; the handshake needs your key as any connection does.",
+        "The server replays every kept event after `N` in order, with no duplicates and no gaps, then sends `session.resumed` with `replayed_events`, then continues live. `seq` keeps increasing across the whole session.",
+        "The server keeps only a limited number of recent events per session. If an event after `N` is no longer kept, or `N` is beyond the newest event, it sends an `error` and closes with `4410`. It never replays part of the history; start a new session.",
       ],
     },
     {
@@ -31,7 +31,7 @@ export const RESUME: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "A detached session survives at most `DICON_RESUME_GRACE_SECONDS` (`DICON_IDLE_TIMEOUT_SECONDS` may end it sooner) and is cancelled exactly as today if nobody reattaches.",
+      text: "A detached session waits for a limited time, set by the service, and is cancelled if nobody reattaches. The idle timeout on [Limits](/limits#session-bounds) may end it sooner.",
     },
     {
       kind: "heading",
@@ -40,7 +40,7 @@ export const RESUME: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "Resume refusals accept the socket first, deliver one `error` event, then close, because a rejection before `accept()` collapses into a bare HTTP response that discards codes and reasons:",
+      text: "A refused resume sends one `error` event, then closes with:",
     },
     {
       kind: "list",
@@ -52,22 +52,17 @@ export const RESUME: DocPage = {
       ],
     },
     {
-      kind: "heading",
-      id: "old-clients",
-      text: "Old clients",
-    },
-    {
       kind: "paragraph",
-      text: "An old client that never presents `last_seq` is unaffected either way: plain reconnects keep the existing claim-or-4409 behaviour, without replay, and that attach `4409` also covers a session that is not the caller's.",
+      text: "A reconnect without `last_seq` gets no replay; it closes `4409` if the session is attached elsewhere or is not yours.",
     },
     {
       kind: "heading",
       id: "cross-instance-resume-does-not-exist",
-      text: "Cross-instance resume does not exist",
+      text: "Resume stays on one server",
     },
     {
       kind: "paragraph",
-      text: "A reattach reaches only the worker holding the session in memory. Instance replacement still drops every stream. While enabled, a detached session keeps holding its worker slot for the grace window — this capacity cost is why the feature ships disabled.",
+      text: "A reattach reaches only the server holding the session. If that server is replaced, the session is lost; start a new one.",
     },
   ],
 };

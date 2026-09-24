@@ -3,7 +3,6 @@ import { renderToStaticMarkup } from "react-dom/server";
 import type { ComponentType } from "react";
 import ErrorsPage from "@/app/errors/page";
 import HomePage from "@/app/page";
-import LimitsPage from "@/app/limits/page";
 import PricingPage from "@/app/pricing/page";
 import QuickstartPage from "@/app/quickstart/page";
 import { Article } from "@/components/article";
@@ -17,9 +16,7 @@ import {
 import { textOf } from "./helpers/html";
 
 const NOTICE_PAGES: Record<string, ComponentType> = {
-  "/quickstart": QuickstartPage,
-  "/limits": LimitsPage,
-  "/pricing": PricingPage,
+  "/": HomePage,
 };
 
 describe("the waitlist notice (#153)", () => {
@@ -100,9 +97,9 @@ describe("cross-references (#181)", () => {
     expect(html).toContain(`href="${PLAYGROUND_URL}"`);
   });
 
-  it("links the playground from the quickstart availability note (#180)", () => {
+  it("links the access status from the quickstart (#180, #230)", () => {
     const html = renderToStaticMarkup(<QuickstartPage />);
-    expect(html).toContain(`href="${PLAYGROUND_URL}"`);
+    expect(html).toContain('href="/#integrate-with-the-api"');
   });
 
   it("links the playground and the dashboard where the errors page names them", () => {

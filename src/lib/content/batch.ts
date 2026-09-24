@@ -2,18 +2,18 @@ import type { DocPage } from "./blocks";
 
 export const BATCH: DocPage = {
   title: "Batch",
-  lede: "Whole-file compatibility: one POST carrying a WAV body.",
+  lede: "For callers with a complete recording who do not need results while it plays. By the end you will know how to send a WAV file in one request.",
   description:
-    "Whole-file compatibility: POST a WAV body to /v1/transcriptions for a multi-talker transcript, and why target-speaker files go through the stream instead.",
+    "Send a whole WAV file to /v1/transcriptions in one request for a multi-talker transcript, and why target-speaker files go through the stream instead.",
   blocks: [
     {
       kind: "heading",
       id: "whole-file-compatibility",
-      text: "Whole-file compatibility",
+      text: "Send a file",
     },
     {
       kind: "paragraph",
-      text: "`POST /v1/transcriptions?mode=mt_asr&expected_num_speakers=auto` accepts a WAV body. It creates a normal MT session, feeds 320 ms chunks through the same scheduler, flushes, and collects its events; it is not a second inference implementation.",
+      text: "Send the WAV file as the body of `POST /v1/transcriptions?mode=mt_asr&expected_num_speakers=auto`, with your key as for any request ([Authentication](/authentication)). The service runs it as a normal `mt_asr` session and collects that session's events. The audio format is the same as for streaming ([Limits](/limits#audio-format)).",
     },
     {
       kind: "heading",
@@ -22,7 +22,7 @@ export const BATCH: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "TS whole-file compatibility is deliberately not exposed: large enrollment headers are fragile and privacy-sensitive. Feed the file and enrollment incrementally through `/v1/stream` instead.",
+      text: "`ts_asr` files are not accepted here: enrollment audio in a request header is fragile and sensitive. Stream the enrollment and the file through `/v1/stream` instead ([Streaming](/streaming)).",
     },
   ],
 };

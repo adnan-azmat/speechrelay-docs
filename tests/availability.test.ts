@@ -13,7 +13,6 @@ import { textOf } from "./helpers/html";
 // (speechrelay-play src/lib/session.ts). Pin the distinction so a later copy
 // edit cannot quietly drop it.
 const text = textOf(renderToStaticMarkup(createElement(HomePage)));
-const pricingText = textOf(renderToStaticMarkup(createElement(PricingPage)));
 
 describe("home page availability", () => {
   it("states the docs are not an offer of open access", () => {
@@ -33,15 +32,16 @@ describe("home page availability", () => {
 
   // #150: the playground refuses a visitor who is not signed in, and its free
   // use is counted per account (speechrelay-play src/lib/messages.ts).
-  it.each(["/", "/pricing"])(
-    "%s says the playground needs a Google or GitHub sign-in and limits free use per account",
-    (route) => {
-      const page = route === "/" ? text : pricingText;
-      expect(page).toContain("sign in with Google or GitHub");
-      expect(page).toContain("each account has a limited amount of free use");
-      expect(page).toContain("signing in again does not add more");
-    },
-  );
+  // The Overview is the one page that states the playground's terms (#230);
+  // Pricing links there.
+  it("says the playground needs a Google or GitHub sign-in and limits free use per account", () => {
+    expect(text).toContain("sign in with Google or GitHub");
+    expect(text).toContain("each account has a limited amount of free use");
+    expect(text).toContain("signing in again does not add more");
+    expect(renderToStaticMarkup(createElement(PricingPage))).toContain(
+      'href="/#availability"',
+    );
+  });
 
   it("says ts_asr and higher speaker counts are not available in the playground", () => {
     expect(text).toContain("ts_asr");
@@ -54,24 +54,22 @@ describe("home page availability", () => {
 });
 
 describe("overview entry paths (#209)", () => {
-  it("puts evaluation and authorized integration before protocol and operator reference", () => {
+  it("puts evaluation and authorized integration first, and carries no operator reference", () => {
     const headings = HOME.blocks.filter((block) => block.kind === "heading");
     expect(headings.slice(0, 2).map((heading) => heading.text)).toEqual([
       "Try the playground",
       "Integrate with the API",
     ]);
-    expect(
-      headings.find((heading) => heading.id === "getting-a-key")?.text,
-    ).toBe("Operator reference");
+    // Operator material left the public docs (DECISIONS 2026-09-24, #230).
+    expect(text).not.toContain("Operator reference");
+    expect(text).not.toContain("credential file");
     expect(headings.map((heading) => heading.id)).toEqual(
       expect.arrayContaining([
         "availability",
-        "what-it-does",
-        "getting-a-key",
+        "terms",
         "in-this-documentation",
       ]),
     );
-    expect(text).toContain("Integration requires authorized API access");
     const html = renderToStaticMarkup(createElement(HomePage));
     expect(html).toContain(`href="${PLAYGROUND_URL}"`);
     expect(html).toContain(`href="${WAITLIST_URL}"`);
