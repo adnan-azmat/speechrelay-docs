@@ -11,7 +11,7 @@ vi.mock("next/navigation", () => ({ usePathname: () => "/" }));
 
 describe("site chrome", () => {
   it("renders the product destinations and marks the current surface", () => {
-    const html = renderToStaticMarkup(<SiteHeader current="www" />);
+    const html = renderToStaticMarkup(<SiteHeader current="docs" />);
     const nav =
       html.match(/<nav aria-label="Site">([\s\S]*?)<\/nav>/)?.[1] ?? "";
     expect(
