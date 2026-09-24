@@ -7,6 +7,7 @@ import { AccountSignIn, SiteFooter, SiteHeader } from "@/design/site-chrome";
 import { LEGAL_LINKS, siteHref } from "@/design/sites";
 import "@/design/tokens.css";
 import "@/design/base.css";
+import "./docs-layout.css";
 
 export const metadata: Metadata = {
   metadataBase: new URL(DOCS_ORIGIN),
@@ -34,9 +35,15 @@ export default function RootLayout({
         <SiteHeader
           current="docs"
           account={<AccountSignIn href={`${siteHref("app")}/signin`} />}
-          secondaryNav={<DocsNav />}
         />
-        <main id="main">{children}</main>
+        {/* The topics belong to the page, not the site header (#229): a
+            sidebar beside the article when wide, a disclosure above it when
+            narrow. The skip link lands before them, so a keyboard reader
+            reaches the topics and then the article. */}
+        <main id="main" className="docs-shell">
+          <DocsNav />
+          <div className="docs-article">{children}</div>
+        </main>
         <SiteFooter current="docs" legalLinks={LEGAL_LINKS} />
       </body>
     </html>

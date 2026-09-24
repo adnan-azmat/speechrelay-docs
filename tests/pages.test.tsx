@@ -20,7 +20,33 @@ describe("application layout", () => {
     );
     expect(html).toContain('aria-label="Site"');
     expect(html).toContain('href="#main"');
-    expect(html).toContain('<main id="main">');
+    expect(html).toContain('<main id="main"');
+  });
+
+  // #229: the topics are the page's, so they sit in main before the article,
+  // never in the header, and no visible label leads to two places.
+  it("puts the topics beside the article, not in the header", () => {
+    const html = renderToStaticMarkup(
+      <RootLayout>
+        <h1>Page</h1>
+      </RootLayout>,
+    );
+    const header = html.slice(0, html.indexOf("</header>"));
+    const main = html.slice(html.indexOf("<main"), html.indexOf("</main>"));
+    expect(header).not.toContain('aria-label="Documentation"');
+    expect(main.indexOf('aria-label="Documentation"')).toBeLessThan(
+      main.indexOf("<h1>Page</h1>"),
+    );
+    const top = html.slice(0, html.indexOf("<h1>Page</h1>"));
+    const targets = new Map<string, Set<string>>();
+    for (const [, href, label] of top.matchAll(
+      /<a href="([^"]+)"[^>]*>([^<]+)<\/a>/g,
+    )) {
+      targets.set(label!, (targets.get(label!) ?? new Set()).add(href!));
+    }
+    for (const [label, hrefs] of targets) {
+      expect([...hrefs], label).toHaveLength(1);
+    }
   });
 });
 

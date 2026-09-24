@@ -2,9 +2,11 @@ export type NavItem = { href: string; label: string };
 
 export type NavGroup = { label: string; items: readonly NavItem[] };
 
-// The ten topics, grouped so a reader looking for the stream protocol does not
+// The topics, grouped so a reader looking for the stream protocol does not
 // have to scan the whole list (#121). The documentation nav renders the groups
-// and labels as data; tests read them from here too.
+// and labels as data; tests read them from here too. No label repeats one in
+// the site nav with a different target, so the pricing topic is not just
+// "Pricing" (#229).
 export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: "Getting started",
@@ -28,7 +30,7 @@ export const NAV_GROUPS: readonly NavGroup[] = [
   {
     label: "Pricing and policy",
     items: [
-      { href: "/pricing", label: "Pricing" },
+      { href: "/pricing", label: "Pricing and quotas" },
       { href: "/retention", label: "Data retention" },
     ],
   },

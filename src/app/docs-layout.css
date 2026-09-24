@@ -1,0 +1,20 @@
+/* The topic list sits beside the article once there is room for both (#229).
+   The page column widens by the sidebar and its gap, and the header takes the
+   same token, so the wordmark still lines up with the sidebar's edge and the
+   article keeps its 68ch measure. Below this width the topics are one
+   disclosure above the article. */
+@media (min-width: 64rem) {
+  :root {
+    --docs-sidebar: 14rem;
+    --layout-page: calc(var(--measure) + var(--docs-sidebar) + var(--space-7));
+  }
+  .docs-shell {
+    display: grid;
+    grid-template-columns: var(--docs-sidebar) minmax(0, 1fr);
+    gap: var(--space-7);
+    align-items: start;
+  }
+}
+.docs-article {
+  min-width: 0;
+}

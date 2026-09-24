@@ -19,7 +19,7 @@ export function DocsNavList({ current }: { current: string | null }) {
   const topic = NAV_ITEMS.find((item) => item.href === current)?.label;
 
   useEffect(() => {
-    const wide = window.matchMedia("(min-width: 48rem)");
+    const wide = window.matchMedia("(min-width: 64rem)");
     const sync = () => {
       const details = disclosure.current;
       if (!details) return;
@@ -34,7 +34,7 @@ export function DocsNavList({ current }: { current: string | null }) {
   }, []);
 
   return (
-    <nav aria-label="Documentation">
+    <nav aria-label="Documentation" className={styles.nav}>
       <details
         className={styles.disclosure}
         ref={disclosure}
@@ -42,7 +42,7 @@ export function DocsNavList({ current }: { current: string | null }) {
           if (
             event.key === "Escape" &&
             event.currentTarget.open &&
-            !window.matchMedia("(min-width: 48rem)").matches
+            !window.matchMedia("(min-width: 64rem)").matches
           ) {
             event.preventDefault();
             event.stopPropagation();
@@ -58,7 +58,7 @@ export function DocsNavList({ current }: { current: string | null }) {
           {NAV_GROUPS.map((group) => {
             const groupId = `docs-nav-${group.label.toLowerCase().replace(/[^a-z0-9]+/g, "-")}`;
             return (
-              <div className={styles.group} key={group.label}>
+              <div key={group.label}>
                 <span className={styles.groupLabel} id={groupId}>
                   {group.label}
                 </span>

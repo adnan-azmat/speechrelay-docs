@@ -36,7 +36,7 @@ describe("pricing and retention registration", () => {
     const pricingNav = NAV_ITEMS.find((item) => item.href === "/pricing");
     const retentionNav = NAV_ITEMS.find((item) => item.href === "/retention");
     expect(pricingNav).toBeDefined();
-    expect(pricingNav?.label).toBe("Pricing");
+    expect(pricingNav?.label).toBe("Pricing and quotas");
     expect(retentionNav).toBeDefined();
     expect(retentionNav?.label).toBe("Data retention");
   });
