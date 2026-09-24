@@ -2,7 +2,7 @@ import type { DocPage } from "./blocks";
 
 export const STREAMING: DocPage = {
   title: "Streaming",
-  lede: "For developers building a streaming client. By the end you will know every message you send and receive on `/v1/stream`, and how a stream ends.",
+  lede: "Every message you send and receive on `/v1/stream`, in the order a session uses them, and how a stream ends.",
   description:
     "The SpeechRelay stream protocol: create a session on /v1/stream, enroll a target speaker, send audio, and read partial, final and lifecycle events.",
   blocks: [
@@ -122,7 +122,7 @@ export const STREAMING: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "There is exactly one terminal event per session. A dropped session cannot be resumed unless the service enables it; start a new session. The resume page lists the codes used when reattaching, where `4400` means resume is off.",
+      text: "There is exactly one terminal event per session. A dropped session cannot be resumed unless the service enables it; start a new session. [Resume](/resume#refusal-close-codes) lists the codes used when reattaching, where `4400` means resume is off.",
     },
     {
       kind: "heading",
@@ -140,7 +140,7 @@ export const STREAMING: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "`client_request_id` is optional; the limits page gives its format. The response carries `session_id`, `request_id`, the initial state and a `websocket_url`, or a retryable `503` when the service is at capacity.",
+      text: "`client_request_id` is optional; [Limits](/limits#request-fields) gives its format. The response carries `session_id`, `request_id`, the initial state and a `websocket_url`, or a retryable `503` when the service is at capacity.",
     },
     {
       kind: "paragraph",

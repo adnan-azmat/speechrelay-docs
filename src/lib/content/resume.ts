@@ -2,13 +2,13 @@ import type { DocPage } from "./blocks";
 
 export const RESUME: DocPage = {
   title: "Resume",
-  lede: "For clients that must survive a dropped connection. By the end you will know how to reattach to a session and receive the events you missed, where the service enables it.",
+  lede: "Reattach to a session after a dropped connection and receive the events you missed. Resume is off unless the service enables it.",
   description:
     "Reattach a dropped client to the same worker instance and replay the events it missed with last_seq: the grace window and refusal close codes. Off by default.",
   blocks: [
     {
       kind: "paragraph",
-      text: "Resume is off by default and works only where the service you connect to enables it. When it is off, a reconnect with `last_seq` is refused with `4400`.",
+      text: "When resume is off, a reconnect with `last_seq` is refused with `4400`.",
     },
     {
       kind: "heading",
@@ -45,7 +45,7 @@ export const RESUME: DocPage = {
     {
       kind: "list",
       items: [
-        "`4400` — resume is disabled on this worker",
+        "`4400` — resume is off on this server",
         "`4404` — unknown, completed or cancelled session, or not yours",
         "`4409` — session already attached to another live connection",
         "`4410` — events after `last_seq` are not retained; start a new session",

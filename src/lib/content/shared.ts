@@ -7,6 +7,6 @@ export const PLAYGROUND_URL = siteHref("play");
 export const DASHBOARD_URL = siteHref("app");
 export const WAITLIST_URL = `${siteHref("www")}/waitlist`;
 
-// The same notice opens Quickstart, Limits and Pricing. It lives here once so
-// the three pages cannot drift, and the link target is part of it (#153).
+// The waitlist notice lives here once so its wording and link target cannot
+// drift between pages (#153).
 export const WAITLIST_NOTICE = `API access is not open yet. It is opening gradually; [join the waitlist](${WAITLIST_URL}).`;

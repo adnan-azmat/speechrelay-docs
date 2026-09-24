@@ -111,7 +111,7 @@ describe("API.md parity", () => {
     expect(all).toContain("no close frame");
     expect(text).toContain("drain.notice");
     expect(text).toContain("reconnect on a new session");
-    expect(text).toContain("resume page");
+    expect(text).toContain("/resume#refusal-close-codes");
   });
 
   it("streaming documents the two-request session creation path", () => {
@@ -134,7 +134,7 @@ describe("API.md parity", () => {
     expect(text).toContain("retryable `503`");
     expect(text).toContain("worker affinity");
     expect(text).toContain("/v1/stream");
-    expect(text).toContain("limits page");
+    expect(text).toContain("/limits#request-fields");
   });
 
   it("errors lists exactly the published codes and the error envelope", () => {

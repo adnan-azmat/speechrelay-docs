@@ -3,7 +3,7 @@ import { PLAYGROUND_URL } from "./shared";
 
 export const PRICING: DocPage = {
   title: "Pricing",
-  lede: "For anyone planning costs. By the end you will know the planned API price and what the playground includes.",
+  lede: "The planned API price and what the free playground includes.",
   description:
     "Planned SpeechRelay API pricing of $0.90 USD per audio-hour, billed on audio processed; the free playground for up to 2 speakers; and how quotas work.",
   blocks: [

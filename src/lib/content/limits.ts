@@ -2,7 +2,7 @@ import type { DocPage } from "./blocks";
 
 export const LIMITS: DocPage = {
   title: "Limits",
-  lede: "For developers sizing sessions and handling quota. By the end you will know the bounds a session runs under and what happens when one is reached.",
+  lede: "The bounds a session runs under, and what happens when one is reached.",
   description:
     "The bounds a SpeechRelay session runs under: audio format, session bounds, request fields, audio-second quotas, and the errors a limit returns.",
   blocks: [

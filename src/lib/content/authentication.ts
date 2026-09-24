@@ -2,7 +2,7 @@ import type { DocPage } from "./blocks";
 
 export const AUTHENTICATION: DocPage = {
   title: "Authentication",
-  lede: "For anyone sending requests with an API key. By the end you will know how to send the key, what it may do, and how to tell a rejected key from one without permission.",
+  lede: "How to send your API key, what a key may do, and how to tell a rejected key from one without permission.",
   description:
     "How to send a SpeechRelay API key, what its scopes allow, 401 versus 403, expiry and revocation, and how a browser sends a key on a WebSocket.",
   blocks: [
@@ -28,7 +28,7 @@ export const AUTHENTICATION: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "A key is shown exactly once, when it is issued, and is never recoverable: the service stores only a salted SHA-256 verifier. If you lose a key, issue a new one and revoke the old.",
+      text: "A key is shown exactly once, when it is issued, and is never recoverable, because the service keeps only a salted SHA-256 verifier. If you lose a key, issue a new one and revoke the old.",
     },
     { kind: "heading", id: "scopes", text: "Scopes" },
     {
@@ -69,7 +69,7 @@ export const AUTHENTICATION: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "A browser cannot set an `Authorization` header on a WebSocket, so both WebSocket routes also accept the key in the `Sec-WebSocket-Protocol` header, as `bearer.<token>` next to `dicon.v1`:",
+      text: "A browser cannot set an `Authorization` header on a WebSocket, so `/v1/stream` also accepts the key in the `Sec-WebSocket-Protocol` header, as `bearer.<token>` next to `dicon.v1`:",
     },
     {
       kind: "code",
@@ -78,7 +78,7 @@ export const AUTHENTICATION: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "If both forms are present, the `Authorization` header wins. The server selects `dicon.v1` and never echoes the credential back. This is safer than a key in the URL, but any proxy that logs full request headers will capture it.",
+      text: "If both forms are present, the `Authorization` header wins. The server selects `dicon.v1` and never echoes the credential back. This keeps the key out of URLs and access logs, but a proxy that logs full request headers will still capture it.",
     },
     {
       kind: "paragraph",

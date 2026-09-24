@@ -3,7 +3,7 @@ import { DASHBOARD_URL, PLAYGROUND_URL } from "./shared";
 
 export const ERRORS: DocPage = {
   title: "Ordering, bounds and errors",
-  lede: "For developers deciding how a client reacts to failures. By the end you will know the error format, every published code, and which ones to retry.",
+  lede: "The error format, every published code, and which errors to retry.",
   description:
     "Ordering, bounds and errors: audio is never silently dropped, a slow reader's session is cancelled, and every published error code with its retry behaviour.",
   blocks: [

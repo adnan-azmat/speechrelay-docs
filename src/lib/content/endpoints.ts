@@ -5,7 +5,7 @@ import type { DocPage } from "./blocks";
 // API.md hold it (DECISIONS 2026-09-24, #230).
 export const ENDPOINTS: DocPage = {
   title: "Service endpoints",
-  lede: "For callers checking whether the service is up. By the end you will know the probe routes and which other routes are not part of the customer API.",
+  lede: "The routes that report whether the service is up, and the routes that are not part of the customer API.",
   description:
     "The health and readiness probes, the operator routes outside the customer API, and why /openapi.json, /docs and /redoc return 404.",
   blocks: [

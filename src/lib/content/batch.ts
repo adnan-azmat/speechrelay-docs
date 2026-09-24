@@ -2,7 +2,7 @@ import type { DocPage } from "./blocks";
 
 export const BATCH: DocPage = {
   title: "Batch",
-  lede: "For callers with a complete recording who do not need results while it plays. By the end you will know how to send a WAV file in one request.",
+  lede: "Send a complete WAV recording in one request when you do not need results while it plays.",
   description:
     "Send a whole WAV file to /v1/transcriptions in one request for a multi-talker transcript, and why target-speaker files go through the stream instead.",
   blocks: [

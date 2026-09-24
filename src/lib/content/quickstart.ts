@@ -4,7 +4,7 @@ import type { DocPage } from "./blocks";
 
 export const QUICKSTART: DocPage = {
   title: "Quickstart",
-  lede: "For developers with an API key who want a first transcript. By the end you will have streamed a WAV file and printed each speaker's text.",
+  lede: "Stream a WAV file and print what each speaker said. You need an API key and Node.js.",
   description:
     "Stream a WAV file to /v1/stream with a short Node.js script, print each speaker's final text, then see what each step of the protocol does.",
   blocks: [
@@ -55,7 +55,7 @@ export const QUICKSTART: DocPage = {
     },
     {
       kind: "paragraph",
-      text: '`mode` is `mt_asr` or `ts_asr`, and `expected_num_speakers` is `"auto"` or an integer from 1 to 4. `mt_asr` transcribes everyone in the conversation and labels each speaker; `ts_asr` follows one person whose voice you enroll first.',
+      text: '`mode` is `mt_asr` or `ts_asr`, and `expected_num_speakers` is `"auto"` or an integer from 1 to 4. [Streaming](/streaming#create-a-session-on-the-stream) describes every field.',
     },
     { kind: "heading", id: "next-steps", text: "Next steps" },
     {

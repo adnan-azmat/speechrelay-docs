@@ -5,7 +5,7 @@ import { PLAYGROUND_URL, WAITLIST_NOTICE } from "./shared";
 // others link here rather than repeating them (#230).
 export const HOME: DocPage = {
   title: "SpeechRelay",
-  lede: "SpeechRelay is a streaming speech-to-text API: you send audio over a WebSocket connection and transcript events come back on it. Start here to see how to get access, what the terms on these pages mean, and where to go next.",
+  lede: "SpeechRelay is a streaming speech-to-text API: you send audio over a WebSocket connection and transcript events come back on it.",
   description:
     "Try SpeechRelay’s free playground or integrate with the API: how access works, the terms these pages use, and where to start.",
   blocks: [
