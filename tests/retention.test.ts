@@ -4,11 +4,7 @@ import { renderToStaticMarkup } from "react-dom/server";
 import { DOC_PAGES } from "@/lib/content";
 import { NAV_ITEMS } from "@/lib/nav";
 import PricingPage from "@/app/pricing/page";
-import RetentionPage from "@/app/retention/page";
 import { textOf } from "./helpers/html";
-
-const NOT_YET_AVAILABLE =
-  "Session storage and the retention controls described here are not yet available, and today no audio or transcript is stored at all.";
 
 function pageText(route: string): string {
   const page = DOC_PAGES[route];
@@ -113,10 +109,12 @@ describe("pricing page", () => {
 });
 
 describe("retention page", () => {
-  it("contains 24 hours and 7 days", () => {
+  // The windows the control plane offers and the lifecycle rules enforce.
+  it("states the 30-day default and the 7-, 30- and 90-day choices", () => {
     const text = pageText("/retention");
-    expect(text).toContain("24 hours");
-    expect(text).toContain("7 days");
+    expect(text).toContain("30 days");
+    expect(text).toContain("7, 30 or 90 days");
+    expect(text).not.toMatch(/24 hours|not yet available/);
   });
 
   it("states storage is on by default for the playground and off by default for the API", () => {
@@ -124,31 +122,6 @@ describe("retention page", () => {
     expect(text).toContain("playground");
     expect(text).toContain("on by default");
     expect(text).toContain("off by default");
-  });
-
-  it("contains the not-yet-available sentence as its own paragraph", () => {
-    const page = DOC_PAGES["/retention"]!;
-    const hasExactParagraph = page.blocks.some(
-      (block) => block.kind === "paragraph" && block.text === NOT_YET_AVAILABLE,
-    );
-    expect(
-      hasExactParagraph,
-      "not-yet-available sentence must be its own paragraph with exact wording",
-    ).toBe(true);
-    const text = pageText("/retention");
-    expect(text).toContain(NOT_YET_AVAILABLE);
-    const rendered = textOf(renderToStaticMarkup(createElement(RetentionPage)));
-    expect(rendered).toContain(NOT_YET_AVAILABLE);
-  });
-
-  it("keeps the load-bearing retention sentence exactly unchanged", () => {
-    const page = DOC_PAGES["/retention"]!;
-    expect(
-      page.blocks.some(
-        (block) =>
-          block.kind === "paragraph" && block.text === NOT_YET_AVAILABLE,
-      ),
-    ).toBe(true);
   });
 
   it("states usage records are kept and contain no audio or transcript text", () => {

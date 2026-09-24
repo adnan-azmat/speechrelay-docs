@@ -4,12 +4,8 @@ export const RETENTION: DocPage = {
   title: "Data retention",
   lede: "How long audio, transcripts and related records are kept, and what is not stored.",
   description:
-    "How long SpeechRelay keeps playground and API audio and transcripts, what usage records hold, and what is never stored. Session storage is not yet available.",
+    "How long SpeechRelay keeps playground and API audio and transcripts, what usage records hold, and what is never stored.",
   blocks: [
-    {
-      kind: "paragraph",
-      text: "Session storage and the retention controls described here are not yet available, and today no audio or transcript is stored at all.",
-    },
     {
       kind: "heading",
       id: "playground",
@@ -17,7 +13,7 @@ export const RETENTION: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "Playground: storage ON by default, retained 24 hours, then deleted automatically.",
+      text: "Playground: storage is on by default. Audio and transcripts are kept in your account for 30 days, then deleted automatically. In the dashboard you can choose 7, 30 or 90 days, turn storage off, or delete a session at any time. A shorter period also applies to sessions already stored.",
     },
     {
       kind: "heading",
@@ -26,7 +22,7 @@ export const RETENTION: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "API: storage OFF by default, opt-in per project. When enabled, audio and transcripts are retained 7 days, then deleted automatically.",
+      text: "API: storage is off by default and is chosen per project. API access is not open yet.",
     },
     {
       kind: "heading",
