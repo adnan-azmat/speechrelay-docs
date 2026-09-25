@@ -85,6 +85,27 @@ describe("API.md parity", () => {
     expect(text).toContain("4400");
   });
 
+  it("limits states the default session bounds and the one-session quota rule", () => {
+    const all = `${pageText("/limits")}\n${blockText("/limits")}`;
+    for (const bound of [
+      "at most 3600 seconds",
+      "at most 2 seconds",
+      "at most 8 seconds",
+      "12 seconds",
+      "no audio for 30 seconds",
+      "at most 128 undelivered events",
+    ]) {
+      expect(all, bound).toContain(bound);
+    }
+    expect(all).toContain("one live session at a time");
+  });
+
+  it("authentication states the issued key format", () => {
+    const all = `${pageText("/authentication")}\n${blockText("/authentication")}`;
+    expect(all).toContain("`srk_<16>_<32>`");
+    expect(all).toContain("abcdefghijklmnopqrstuvwxyz234567");
+  });
+
   it("resume says a non-owner gets the identical 4404 refusal", () => {
     const items = DOC_PAGES["/resume"]!.blocks.flatMap((block) =>
       block.kind === "list" ? block.items : [],

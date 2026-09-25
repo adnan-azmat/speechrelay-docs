@@ -61,6 +61,10 @@ export const LIMITS: DocPage = {
     },
     {
       kind: "paragraph",
+      text: "A key with a quota has one live session at a time on a worker host. A second new session while the first is live is refused with `overload` before any audio is accepted, and the key can start another once the first ends. Without this, concurrent sessions would all spend the same recorded balance.",
+    },
+    {
+      kind: "paragraph",
       text: "Attaching to an existing session on `/v1/sessions/{session_id}/stream` is not quota-checked, because the session was admitted already; that session runs until its own bounds end it.",
     },
     {
