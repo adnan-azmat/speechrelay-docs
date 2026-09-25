@@ -129,8 +129,9 @@ every absolute URL.
    the change is wrong for this repository.
 6. **Shared front-end files are vendored from `speechrelay-www`; never edit
    them here.** `src/design/`, `scripts/session-doctor.mjs`,
-   `scripts/check-text-hygiene.mjs` and `scripts/vendor-pin.mjs` are copies
-   pinned to a supplier commit in `src/design/manifest.json` and
+   `scripts/check-text-hygiene.mjs`, `scripts/vendor-pin.mjs` and
+   `scripts/csp-hashes.mjs` (the post-build step that enforces the strict script
+   CSP from `csp-policy.mjs`, #228) are copies pinned to a supplier commit in `src/design/manifest.json` and
    `scripts/vendored.json`. Change them in `speechrelay-www`, commit there, then
    update the copies here. The offline test only proves the copies match their
    own pins; comparing with the supplier needs its checkout:
