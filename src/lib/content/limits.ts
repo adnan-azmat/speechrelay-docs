@@ -43,6 +43,7 @@ export const LIMITS: DocPage = {
       kind: "list",
       items: [
         '`expected_num_speakers` is `"auto"` or an integer from 1 to 4. There is no higher count.',
+        "Speech is transcribed in English only; there is no language field, and speech in another language is not supported.",
         "`client_request_id` is optional, 1 to 128 characters, matching `^[A-Za-z0-9._:-]+$`.",
       ],
     },
