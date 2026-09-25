@@ -17,14 +17,18 @@ describe("csp-hashes (#228)", () => {
         '<meta charSet="utf-8"/><script src="/_next/static/a.js" async=""></script>',
         "<script>self.__next_f.push([1])</script><script>boot()</script>",
       ),
+      STRICT_CSP,
     );
     const policy = html.match(/content="([^"]*)"/)?.[1] ?? "";
     const scriptSrc = policy
       .split("; ")
       .find((directive) => directive.startsWith("script-src"));
 
+    const base = STRICT_CSP.find((directive) =>
+      directive.startsWith("script-src"),
+    );
     expect(scriptSrc).toBe(
-      `script-src 'self' ${sha("self.__next_f.push([1])")} ${sha("boot()")}`,
+      `${base} ${sha("self.__next_f.push([1])")} ${sha("boot()")}`,
     );
     expect(scriptSrc).not.toMatch(/unsafe-inline|unsafe-eval/);
     expect(policy.split("; ")).toHaveLength(STRICT_CSP.length);
@@ -35,11 +39,12 @@ describe("csp-hashes (#228)", () => {
   });
 
   it("refuses a page it cannot protect or has already rewritten", () => {
-    expect(() => withPolicy(page("<script>x()</script>", ""))).toThrow();
+    const policed = (html: string) => withPolicy(html, STRICT_CSP);
+    expect(() => policed(page("<script>x()</script>", ""))).toThrow();
     expect(() =>
-      withPolicy(page('<script>x()</script><meta charSet="utf-8"/>', "")),
+      policed(page('<script>x()</script><meta charSet="utf-8"/>', "")),
     ).toThrow(/before the policy/);
-    const once = withPolicy(page('<meta charSet="utf-8"/>', ""));
-    expect(() => withPolicy(once)).toThrow(/already/);
+    const once = policed(page('<meta charSet="utf-8"/>', ""));
+    expect(() => policed(once)).toThrow(/already/);
   });
 });
