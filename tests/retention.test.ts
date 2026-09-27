@@ -78,26 +78,15 @@ describe("pricing page", () => {
     }
   });
 
-  it("describes the playground as free for up to 2 speakers", () => {
-    const text = pageText("/pricing").toLowerCase();
-    expect(text).toContain("playground is free");
-    expect(text).toContain("up to 2 speakers");
-  });
-
-  it("describes the four-speaker upgrade without a price", () => {
-    const page = DOC_PAGES["/pricing"]!;
-    const upgrade = page.blocks.find(
-      (block) =>
-        block.kind === "paragraph" &&
-        block.text.toLowerCase().includes("paid upgrade"),
-    );
-    expect(upgrade).toBeDefined();
+  // HEAT4 made the playground eight speakers, four at a time, and retired the
+  // four-speaker paid upgrade the page used to promise (#253).
+  it("describes the playground as free for up to eight speakers and offers no upgrade", () => {
+    const text = pageText("/pricing");
+    expect(text.toLowerCase()).toContain("playground is free");
     expect(
-      upgrade?.kind === "paragraph" && upgrade.text.toLowerCase(),
-    ).toContain("not available yet");
-    expect(upgrade?.kind === "paragraph" && upgrade.text).not.toMatch(
-      /\$|USD|audio-hour|0\.90/i,
-    );
+      text.indexOf("up to eight speakers per session, four at a time"),
+    ).toBeGreaterThanOrEqual(0);
+    expect(text).not.toMatch(/up to 2 speakers|paid upgrade|four-speaker/i);
   });
 
   it("keeps API key creation out of the currently accessible documentation", () => {

@@ -8,10 +8,10 @@ import { PLAYGROUND_URL, WAITLIST_URL } from "@/lib/content/shared";
 import { textOf } from "./helpers/html";
 
 // The home page used to say "Two modes are offered", which read as if
-// target-speaker and above-2-speaker access were open. The protocol defines
-// both modes; the free playground only runs mt_asr with up to 2 speakers
-// (speechrelay-play src/lib/session.ts). Pin the distinction so a later copy
-// edit cannot quietly drop it.
+// target-speaker access were open. The protocol defines both modes; the free
+// playground only runs mt_asr, up to eight speakers per session and four at a
+// time since HEAT4 (#253; speechrelay-play src/lib/session.ts). Pin the
+// distinction so a later copy edit cannot quietly drop it.
 const text = textOf(renderToStaticMarkup(createElement(HomePage)));
 
 describe("home page availability", () => {
@@ -19,9 +19,12 @@ describe("home page availability", () => {
     expect(text).toContain("API access is not open yet");
   });
 
-  it("names the free playground as the path with a 2-speaker limit", () => {
+  it("names the free playground as the path with an eight-speaker limit", () => {
     expect(text.toLowerCase()).toContain("free playground");
-    expect(text.toLowerCase()).toContain("up to 2 speakers");
+    expect(
+      text.indexOf("up to eight speakers per session, four at a time"),
+    ).toBeGreaterThanOrEqual(0);
+    expect(text).not.toMatch(/up to 2 speakers|above 2/);
   });
 
   // speechrelay-play/AGENTS.md: "Do not write copy, docs or comments that
@@ -43,7 +46,7 @@ describe("home page availability", () => {
     );
   });
 
-  it("says ts_asr and higher speaker counts are not available in the playground", () => {
+  it("says ts_asr is not available in the playground", () => {
     expect(text).toContain("ts_asr");
     expect(text.toLowerCase()).toContain("not available in the playground");
   });

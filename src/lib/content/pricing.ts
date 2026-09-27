@@ -5,7 +5,7 @@ export const PRICING: DocPage = {
   title: "Pricing",
   lede: "The planned API price and what the free playground includes.",
   description:
-    "Planned SpeechRelay API pricing of $0.90 USD per audio-hour, billed on audio processed; the free playground for up to 2 speakers; and how quotas work.",
+    "Planned SpeechRelay API pricing of $0.90 USD per audio-hour, billed on audio processed; the free playground for up to eight speakers; and how quotas work.",
   blocks: [
     {
       kind: "paragraph",
@@ -13,16 +13,7 @@ export const PRICING: DocPage = {
     },
     {
       kind: "paragraph",
-      text: `The [playground](${PLAYGROUND_URL}) is free for recordings with up to 2 speakers, within a limited allowance per account ([Overview](/#availability)).`,
-    },
-    {
-      kind: "heading",
-      id: "four-speaker-upgrade",
-      text: "Four-speaker upgrade",
-    },
-    {
-      kind: "paragraph",
-      text: "A paid upgrade for playground sessions with up to 4 speakers is being built and is not available yet.",
+      text: `The [playground](${PLAYGROUND_URL}) is free for up to eight speakers per session, four at a time, within a limited allowance per account ([Overview](/#availability)).`,
     },
     {
       kind: "heading",

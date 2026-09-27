@@ -12,7 +12,7 @@ export const HOME: DocPage = {
     { kind: "heading", id: "availability", text: "Try the playground" },
     {
       kind: "paragraph",
-      text: `The [free playground](${PLAYGROUND_URL}) is the way to try SpeechRelay today. It runs \`mt_asr\` with up to 2 speakers per recording and has limited availability. You sign in with Google or GitHub; each account has a limited amount of free use, and signing in again does not add more.`,
+      text: `The [free playground](${PLAYGROUND_URL}) is the way to try SpeechRelay today. It runs \`mt_asr\` with up to eight speakers per session, four at a time, and has limited availability. You sign in with Google or GitHub; each account has a limited amount of free use, and signing in again does not add more.`,
     },
     {
       kind: "heading",
@@ -21,14 +21,14 @@ export const HOME: DocPage = {
     },
     {
       kind: "paragraph",
-      text: `${WAITLIST_NOTICE} These pages document the protocol for callers who already have an API key; start with the [Quickstart](/quickstart). \`ts_asr\` and speaker counts above 2 are documented here but are not available in the playground yet.`,
+      text: `${WAITLIST_NOTICE} These pages document the protocol for callers who already have an API key; start with the [Quickstart](/quickstart). \`ts_asr\` is documented here but is not available in the playground.`,
     },
     { kind: "heading", id: "terms", text: "Terms used on these pages" },
     {
       kind: "list",
       items: [
         "Session — one transcription, from the `session.create` message to its final event. Each session has its own WebSocket connection.",
-        "`mt_asr` — multi-talker mode. It transcribes a conversation between up to four people and labels each speaker.",
+        "`mt_asr` — multi-talker mode. It transcribes a conversation between several people and labels each speaker.",
         "`ts_asr` — target-speaker mode. It follows one person, whose voice you send first as a short enrollment clip.",
         "`dicon.v1` — the WebSocket subprotocol name. Every stream connection offers it.",
         "Partial and final — a `transcript.partial` adds words while someone is talking; a `transcript.final` carries that speaker's complete text. [Streaming](/streaming#partial-transcripts) explains how to read them.",

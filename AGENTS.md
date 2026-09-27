@@ -225,7 +225,7 @@ read-only) and `.claude/settings.json` (tool allow and deny lists).
 www's content policy forbids every digit; copy moved between the two sites can fail one of them.
 
 **Separate the wire protocol from what a reader can use now.**
-The playground runs only `mt_asr` with two speakers and the API is not open; `tests/availability.test.ts` pins this. Do not drop it in a copy edit.
+The playground runs only `mt_asr`, up to eight speakers per session and four at a time, and the API is not open; `tests/availability.test.ts` pins this. Do not drop it in a copy edit.
 
 **A page written before a `dicon_serve/docs/API.md` change still looks complete.**
 #35: five pages predated `f27c03c` and `990f0d2` with every test green, and one was wrong only by omission. Audit by comparing each page's last commit with `git log -- docs/API.md`.
