@@ -87,6 +87,10 @@ describe("pricing page", () => {
       text.indexOf("up to eight speakers per session, four at a time"),
     ).toBeGreaterThanOrEqual(0);
     expect(text).not.toMatch(/up to 2 speakers|paid upgrade|four-speaker/i);
+    // Owner, 2026-09-27: the planned API price covers up to eight speakers.
+    expect(
+      text.indexOf("One price covers every speaker count up to eight."),
+    ).toBeGreaterThanOrEqual(0);
   });
 
   it("keeps API key creation out of the currently accessible documentation", () => {

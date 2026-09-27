@@ -9,7 +9,7 @@ export const PRICING: DocPage = {
   blocks: [
     {
       kind: "paragraph",
-      text: "The planned API price is $0.90 USD per audio-hour, billed on audio processed, not audio submitted. One price covers every speaker count up to 4. API access is not open yet ([Overview](/#integrate-with-the-api)). Prices may change.",
+      text: "The planned API price is $0.90 USD per audio-hour, billed on audio processed, not audio submitted. One price covers every speaker count up to eight. API access is not open yet ([Overview](/#integrate-with-the-api)). Prices may change.",
     },
     {
       kind: "paragraph",
