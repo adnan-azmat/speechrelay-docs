@@ -39,7 +39,7 @@ export const AUTHENTICATION: DocPage = {
       kind: "list",
       items: [
         "`mode_mt`, `mode_ts` — only the modes named.",
-        '`speakers_1` to `speakers_4` — `expected_num_speakers` at most the smallest number the key carries; `"auto"` counts as four speakers.',
+        "`speakers_1` up to the engine's limit, `speakers_8` on HEAT4 and `speakers_4` on `dicon` — `expected_num_speakers` at most the smallest number the key carries; `\"auto\"` counts as the whole limit, eight speakers on HEAT4 and four on `dicon`. A scope above the engine's limit is refused, never ignored.",
         "`store_content` — required to send `store_content: true`, even by a key with no other scopes.",
       ],
     },

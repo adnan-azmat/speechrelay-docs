@@ -55,7 +55,7 @@ export const QUICKSTART: DocPage = {
     },
     {
       kind: "paragraph",
-      text: '`mode` is `mt_asr` or `ts_asr`, and `expected_num_speakers` is `"auto"` or an integer from 1 to 4. [Streaming](/streaming#create-a-session-on-the-stream) describes every field.',
+      text: '`mode` is `mt_asr` or `ts_asr`, and `expected_num_speakers` is `"auto"` or an integer; which ones a worker accepts depends on its engine. [Streaming](/streaming#create-a-session-on-the-stream) describes every field.',
     },
     { kind: "heading", id: "next-steps", text: "Next steps" },
     {

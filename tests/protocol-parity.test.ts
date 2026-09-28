@@ -72,6 +72,7 @@ describe("API.md parity", () => {
       "mode_ts",
       "speakers_1",
       "speakers_4",
+      "speakers_8",
       "store_content",
     ]) {
       expect(text, scope).toContain(scope);
@@ -80,9 +81,22 @@ describe("API.md parity", () => {
     expect(text).toContain("WS /v1/stream");
     expect(text).toContain("POST /v1/transcriptions");
     expect(text).toContain('"auto"');
-    expect(text).toContain("four speakers");
+    // `auto` counts as the engine's whole limit (API.md, core 20a0621).
+    expect(text).toContain("eight speakers on HEAT4 and four on `dicon`");
     expect(text).toContain('code: "forbidden"');
     expect(text).toContain("4400");
+  });
+
+  it("streaming gives each engine's modes and speaker counts", () => {
+    const text = pageText("/streaming");
+    expect(text).toContain(
+      "HEAT4, the one served, accepts `mt_asr` only and 1 to 8 speakers",
+    );
+    expect(text).toContain("transcribes at most four at once");
+    expect(text).toContain(
+      "`dicon` engine accepts `mt_asr` and `ts_asr` with 1 to 4 speakers",
+    );
+    expect(text).toContain("`limits.asr_engine`");
   });
 
   it("limits states the default session bounds and the one-session quota rule", () => {

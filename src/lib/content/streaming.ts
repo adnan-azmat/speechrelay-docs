@@ -25,8 +25,12 @@ export const STREAMING: DocPage = {
       items: [
         '`protocol_version` — `"1.0"`.',
         "`mode` — `mt_asr` (multi-talker) or `ts_asr` (target speaker).",
-        '`expected_num_speakers` — `"auto"` or an integer from 1 to 4.',
+        '`expected_num_speakers` — `"auto"` or an integer, within the engine\'s limit below.',
       ],
+    },
+    {
+      kind: "paragraph",
+      text: 'What a session may ask for depends on the worker\'s engine. HEAT4, the one served, accepts `mt_asr` only and 1 to 8 speakers: a session keeps up to eight speakers apart and transcribes at most four at once, and `"auto"` means up to eight. The `dicon` engine accepts `mt_asr` and `ts_asr` with 1 to 4 speakers. `GET /v1/metadata` reports the engine as `limits.asr_engine` and the counts it accepts as `limits.expected_num_speakers`.',
     },
     {
       kind: "paragraph",
@@ -39,7 +43,7 @@ export const STREAMING: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "In `ts_asr`, send the voice to follow before `stream.start`. `audio_b64` is base64 little-endian signed 16-bit mono PCM; [Limits](/limits#session-bounds) gives its length.",
+      text: "In `ts_asr` (the `dicon` engine only), send the voice to follow before `stream.start`. `audio_b64` is base64 little-endian signed 16-bit mono PCM; [Limits](/limits#session-bounds) gives its length.",
     },
     {
       kind: "code",
