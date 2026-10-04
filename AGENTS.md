@@ -222,7 +222,13 @@ read-only) and `.claude/settings.json` (tool allow and deny lists).
 ## Traps
 
 **Docs allows protocol numbers but still forbids claim words.**
-www's content policy forbids every digit; copy moved between the two sites can fail one of them.
+www's content policy forbids every digit; copy moved between the two sites can fail one of them. Displayed example code is copy too: "faster" in a caller instruction and "real time" in a comment both fail `tests/content-policy.test.tsx` (#307).
+
+**The article grid's gap is the only space between blocks.**
+`.article` is a grid, and grid items do not collapse margins, so the shared base's `p` and heading margins used to add to the gap (paragraphs 44px apart, #310). `.article > *` zeroes block margins; a rule that sets a margin on purpose (the section rule's 48px, the pager) must out-rank it. Measure positions on a production build at 320/375/768/1440 after any spacing change; `docs/planning/2026-10-05/docs-307-310/capture.cjs` in the workspace does it.
+
+**A displayed script's first mention of a message type is on the page.**
+`tests/pages.test.tsx` checks the Quickstart names `session.create`, `session.accepted`, `stream.start` and `stream.end` in that order by first occurrence, which includes the code blocks; a helper that names a later message early (a timeout label) fails it (#308).
 
 **Separate the wire protocol from what a reader can use now.**
 The playground runs only `mt_asr`, up to eight speakers per session and four at a time, and the API is not open; `tests/availability.test.ts` pins this. Do not drop it in a copy edit.
