@@ -1,6 +1,18 @@
 .article {
   display: grid;
-  gap: var(--space-3);
+  gap: var(--space-4);
+}
+/* Grid items do not collapse margins, so the shared base's paragraph and
+   heading margins were added to the gap: paragraphs sat 44px apart (#310).
+   The gap alone spaces blocks; rules below that set a margin still win. */
+.article > * {
+  margin-block: 0;
+}
+/* A long route or code name in a sentence may break anywhere rather than
+   widen the page at 320px, which is 1280px at 400% zoom (#310). Code blocks
+   keep their lines and scroll. */
+.article code {
+  overflow-wrap: anywhere;
 }
 .article h1 {
   margin-bottom: var(--space-2);
@@ -32,7 +44,6 @@
 /* A left rule and an indent, not a card: the contents list is structure the
    page already has, not a second page. */
 .contents {
-  margin: var(--space-2) 0 var(--space-4);
   padding-left: var(--space-5);
   border-left: 2px solid var(--color-border);
 }

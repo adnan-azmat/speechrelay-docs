@@ -15,6 +15,13 @@
     align-items: start;
   }
 }
+/* With the topics folded above the article, the shared page padding put the
+   first command below a phone's first screen (#310). */
+@media (width < 64rem) {
+  .docs-shell {
+    padding-top: var(--space-5);
+  }
+}
 .docs-article {
   min-width: 0;
 }

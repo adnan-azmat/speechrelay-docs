@@ -46,7 +46,7 @@
 }
 @media (width < 64rem) {
   .nav {
-    margin-bottom: var(--space-6);
+    margin-bottom: var(--space-5);
   }
   .groups {
     display: grid;
