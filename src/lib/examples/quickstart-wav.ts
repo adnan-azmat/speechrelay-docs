@@ -26,6 +26,28 @@ if (!pcm?.length) throw new Error("This WAV file has no audio samples.");
 const second = 32000; // bytes in one second of 16 kHz 16-bit mono audio
 
 const socket = new WebSocket(url, ["dicon.v1", \`bearer.\${key}\`]);
+let upload, deadline, ended = false;
+
+// Every ending comes here once: stop the upload and the wait, close the
+// connection, and exit unsuccessfully unless the session completed normally.
+function end(failure) {
+  if (ended) return;
+  ended = true;
+  clearInterval(upload);
+  clearTimeout(deadline);
+  if (failure) {
+    console.error(failure);
+    process.exitCode = 1;
+  }
+  socket.close();
+}
+
+// How long to wait for the server is this script's choice, not a service limit.
+function waitFor(what, seconds) {
+  clearTimeout(deadline);
+  deadline = setTimeout(() => end(\`no \${what} within \${seconds} s\`), seconds * 1000);
+}
+waitFor("acceptance", 15);
 
 socket.onopen = () => {
   socket.send(JSON.stringify({
@@ -39,26 +61,30 @@ socket.onopen = () => {
 socket.onmessage = ({ data }) => {
   const event = JSON.parse(data);
   if (event.type === "session.accepted") {
+    clearTimeout(deadline);
     socket.send(JSON.stringify({ type: "stream.start" }));
     // One second of audio per message, once a second, so the audio waiting
     // on the server stays under the limit.
     let sent = 0;
-    const timer = setInterval(() => {
+    upload = setInterval(() => {
       socket.send(pcm.subarray(sent, sent + second));
       sent += second;
       if (sent >= pcm.length) {
-        clearInterval(timer);
+        clearInterval(upload);
         socket.send(JSON.stringify({ type: "stream.end" }));
+        waitFor("completion", 30);
       }
     }, 1000);
   } else if (event.type === "transcript.final") {
     console.log(\`\${event.speaker}: \${event.text}\`);
   } else if (event.type === "error") {
-    console.error(\`error \${event.code}: \${event.message}\`);
+    end(\`error \${event.code}: \${event.message}\`);
+  } else if (event.type === "session.completed") {
+    end(event.reason === "end_of_stream" ? null : \`session ended: \${event.reason}\`);
   }
 };
 
 socket.onclose = ({ code }) => {
-  if (code !== 1000) console.error(\`closed with \${code}\`);
+  end(\`connection closed (\${code}) before the session completed\`);
 };
 `;

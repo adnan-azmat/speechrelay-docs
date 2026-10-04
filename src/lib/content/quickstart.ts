@@ -46,6 +46,7 @@ export const QUICKSTART: DocPage = {
         "Sends `stream.start`, then the audio as binary messages. It sends one second of audio each second because one message may carry at most 2 seconds and at most 8 seconds may wait on the server ([Limits](/limits)).",
         "Prints each `transcript.final`: the speaker label and that speaker's complete text.",
         "Sends `stream.end`. The server finishes, sends `session.completed` and closes with `1000`.",
+        "Stops at the first sign of failure: an `error` event, a `session.completed` whose `reason` is not `end_of_stream`, or a close before completion. It prints why, stops sending and exits with status 1, keeping the finals already printed. It waits at most 15 seconds for `session.accepted` and 30 seconds for `session.completed`; those waits are the script's own choice.",
       ],
     },
     {
