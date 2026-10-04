@@ -1,4 +1,8 @@
-export const QUICKSTART_CLIENT_SOURCE = `function createSpeechRelayStream({
+export const QUICKSTART_CLIENT_SOURCE = `const SAMPLE_RATE = 16000;
+// The default limits: 2 seconds of audio per message, 8 seconds queued.
+const MAX_MESSAGE_SAMPLES = 2 * SAMPLE_RATE;
+
+function createSpeechRelayStream({
   url, token, onTranscript, onError, onComplete
 }) {
   const speakers = new Map();
@@ -129,12 +133,16 @@ export const QUICKSTART_CLIENT_SOURCE = `function createSpeechRelayStream({
 
   return {
     ready,
+    // Sends one message as given; the caller keeps to the audio's pace.
     sendAudio(chunk) {
       if (!accepted || finished || disposed) {
         throw new Error("Audio requires a ready, unfinished stream.");
       }
       if (!(chunk instanceof Int16Array)) {
         throw new TypeError("Audio must be an Int16Array.");
+      }
+      if (chunk.length > MAX_MESSAGE_SAMPLES) {
+        throw new RangeError("One message holds at most 2 seconds of audio.");
       }
       if (chunk.length === 0) return;
       const bytes = new ArrayBuffer(chunk.length * 2);
@@ -159,26 +167,53 @@ export const QUICKSTART_CLIENT_SOURCE = `function createSpeechRelayStream({
 // url: your authorized WebSocket endpoint, including /v1/stream.
 // Illustrative parameters: "wss://api.speechrelay.online/v1/stream",
 // "YOUR_TOKEN". These do not grant access.
-// pcmChunks: caller-supplied 16 kHz mono signed 16-bit PCM Int16Arrays.
+// pcmChunks: an array or async iterable of 16 kHz mono signed 16-bit PCM
+// Int16Arrays of any length, from a live source or already recorded.
 async function transcribePcm(url, token, pcmChunks) {
+  // One second per message, never more than two seconds ahead of the
+  // audio's own duration, so recorded audio stays inside both limits.
+  const PIECE_SAMPLES = SAMPLE_RATE;
+  const AHEAD_MS = 2000;
   const transcripts = new Map();
   let error = null;
+  let ended = false;
   const completed = new Promise((resolve) => {
+    function end() {
+      ended = true;
+      resolve();
+    }
     const stream = createSpeechRelayStream({
       url, token,
       onTranscript(update) { transcripts.set(update.speaker, update); },
-      onError(message) { error = message; resolve(); },
-      onComplete() { resolve(); }
+      onError(message) { error = message; end(); },
+      onComplete() { end(); }
     });
     async function upload() {
       try {
         await stream.ready;
-        for await (const chunk of pcmChunks) stream.sendAudio(chunk);
+        let due = Date.now();
+        for await (const chunk of pcmChunks) {
+          if (!(chunk instanceof Int16Array)) {
+            throw new TypeError("Audio must be an Int16Array.");
+          }
+          for (let i = 0; i < chunk.length; i += PIECE_SAMPLES) {
+            const piece = chunk.subarray(i, i + PIECE_SAMPLES);
+            const pieceMs = (piece.length * 1000) / SAMPLE_RATE;
+            const now = Date.now();
+            due = Math.max(due, now);
+            const wait = Math.ceil(due + pieceMs - AHEAD_MS - now);
+            if (wait > 0) await new Promise((r) => setTimeout(r, wait));
+            stream.sendAudio(piece);
+            due += pieceMs;
+          }
+        }
         stream.finish();
       } catch {
-        error = error ?? "Could not finish sending PCM audio.";
+        // After the stream ends, sendAudio and finish throw; that is not an error.
+        if (ended) return;
+        error = "Could not finish sending PCM audio.";
         stream.dispose();
-        resolve();
+        end();
       }
     }
     void upload();

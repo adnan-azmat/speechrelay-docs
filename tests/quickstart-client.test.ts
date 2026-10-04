@@ -1,5 +1,5 @@
 import { runInNewContext } from "node:vm";
-import { describe, expect, it, vi } from "vitest";
+import { afterEach, beforeEach, describe, expect, it, vi } from "vitest";
 import { QUICKSTART_CLIENT_SOURCE } from "../src/lib/examples/quickstart-client";
 import { QUICKSTART } from "../src/lib/content/quickstart";
 import { copyText } from "../src/components/code-block";
@@ -20,6 +20,7 @@ function fixture(token?: string, source = QUICKSTART_CLIENT_SOURCE) {
   const sockets: FakeSocket[] = [];
   class FakeSocket {
     sent: (string | ArrayBuffer)[] = [];
+    sentAt: number[] = [];
     handlers = new Map<string, (event: { data: string }) => void>();
     close = vi.fn();
     constructor(
@@ -36,6 +37,7 @@ function fixture(token?: string, source = QUICKSTART_CLIENT_SOURCE) {
     }
     send(value: string | ArrayBuffer) {
       this.sent.push(value);
+      this.sentAt.push(Date.now());
     }
     emit(type: string, message?: unknown) {
       this.handlers.get(type)?.({ data: JSON.stringify(message) });
@@ -44,12 +46,10 @@ function fixture(token?: string, source = QUICKSTART_CLIENT_SOURCE) {
       this.emit("message", message);
     }
   }
-  const timers = new Map<number, () => void>();
-  const setTimeout = vi.fn((callback: () => void, delay: number) => {
-    timers.set(delay, callback);
-    return delay;
-  });
-  const clearTimeout = vi.fn((id: number) => timers.delete(id));
+  // Vitest's fake timers, installed in beforeEach, drive the source's clock.
+  const setTimeout = vi.fn((callback: () => void, delay: number) =>
+    globalThis.setTimeout(callback, delay),
+  );
   const api = runInNewContext(
     source + "\n({createSpeechRelayStream, transcribePcm})",
     {
@@ -58,7 +58,8 @@ function fixture(token?: string, source = QUICKSTART_CLIENT_SOURCE) {
       ArrayBuffer,
       DataView,
       setTimeout,
-      clearTimeout,
+      clearTimeout: globalThis.clearTimeout,
+      Date: globalThis.Date,
     },
   );
   const onTranscript = vi.fn<(update: Update) => void>();
@@ -76,7 +77,6 @@ function fixture(token?: string, source = QUICKSTART_CLIENT_SOURCE) {
     api,
     create,
     sockets,
-    timers,
     setTimeout,
     onTranscript,
     onError,
@@ -101,6 +101,13 @@ const partial = (
   stable_prefix_words,
   appended,
   open_word,
+});
+
+beforeEach(() => {
+  vi.useFakeTimers();
+});
+afterEach(() => {
+  vi.useRealTimers();
 });
 
 describe("displayed browser streaming helper", () => {
@@ -140,7 +147,7 @@ describe("displayed browser streaming helper", () => {
       socket.message({ type: "session.accepted" });
       await stream.ready;
       expect(socket.sent[1]).toBe('{"type":"stream.start"}');
-      expect(f.timers.size).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
       expect(() => stream.sendAudio([1])).toThrow("Int16Array");
       stream.sendAudio(new Int16Array());
       expect(socket.sent).toHaveLength(2);
@@ -230,7 +237,7 @@ describe("displayed browser streaming helper", () => {
         "fixture-secret",
       );
       expect(f.onComplete).not.toHaveBeenCalled();
-      expect(f.timers.size).toBe(0);
+      expect(vi.getTimerCount()).toBe(0);
       expect(socket.handlers.size).toBe(0);
     },
   );
@@ -267,11 +274,11 @@ describe("displayed browser streaming helper", () => {
     const stream = f.create();
     const rejected = expect(stream.ready).rejects.toThrow("timed out");
     expect(f.setTimeout).toHaveBeenCalledWith(expect.any(Function), 15000);
-    f.timers.get(15000)!();
+    vi.advanceTimersByTime(15000);
     await rejected;
     expect(f.onError).toHaveBeenCalledTimes(1);
     expect(f.sockets[0]!.close).toHaveBeenCalledTimes(1);
-    expect(f.timers.size).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
     const other = fixture();
     const disposed = other.create();
     const cancelled = expect(disposed.ready).rejects.toThrow("disposed");
@@ -279,7 +286,7 @@ describe("displayed browser streaming helper", () => {
     disposed.dispose();
     await cancelled;
     expect(other.onError).not.toHaveBeenCalled();
-    expect(other.timers.size).toBe(0);
+    expect(vi.getTimerCount()).toBe(0);
     expect(() => disposed.finish()).toThrow();
     expect(() => disposed.sendAudio(new Int16Array([1]))).toThrow();
   });
@@ -317,4 +324,145 @@ describe("displayed browser streaming helper", () => {
       );
     },
   );
+
+  it("refuses a message over two seconds and sends exactly two", async () => {
+    const f = fixture();
+    const { stream, socket } = accepted(f);
+    await stream.ready;
+    expect(() => stream.sendAudio(new Int16Array(32001))).toThrow(
+      "at most 2 seconds",
+    );
+    expect(socket.sent).toHaveLength(2);
+    stream.sendAudio(new Int16Array(32000));
+    expect((socket.sent[2] as ArrayBuffer).byteLength).toBe(64000);
+  });
+});
+
+const RATE = 16000;
+function pcm(samples: number, offset = 0) {
+  return Int16Array.from(
+    { length: samples },
+    (_, i) => ((i + offset) % 65536) - 32768,
+  );
+}
+function littleEndian(chunks: Int16Array[]) {
+  const all = chunks.flatMap((chunk) => [...chunk]);
+  const view = new DataView(new ArrayBuffer(all.length * 2));
+  all.forEach((sample, i) => view.setInt16(i * 2, sample, true));
+  return new Uint8Array(view.buffer);
+}
+
+// Runs transcribePcm to acceptance; the test then advances virtual time.
+async function upload(pcmChunks: unknown) {
+  const f = fixture();
+  const result = f.api.transcribePcm(
+    "wss://fixture.invalid/v1/stream",
+    "fixture-token",
+    pcmChunks,
+  ) as Promise<{ transcripts: Map<string, Update>; error: string | null }>;
+  const socket = f.sockets[0]!;
+  socket.emit("open");
+  socket.message({ type: "session.accepted" });
+  const start = Date.now();
+  await vi.advanceTimersByTimeAsync(0);
+  const audio = () =>
+    socket.sent.flatMap((value, i) =>
+      value instanceof ArrayBuffer
+        ? [{ bytes: new Uint8Array(value), at: socket.sentAt[i]! - start }]
+        : [],
+    );
+  const ends = () => socket.sent.filter((v) => v === '{"type":"stream.end"}');
+  return { f, socket, result, audio, ends };
+}
+
+describe("transcribePcm pacing", () => {
+  it.each([
+    ["one 10.5 second chunk", [pcm(10.5 * RATE + 1)]],
+    [
+      "ten one-second chunks",
+      Array.from({ length: 10 }, (_, i) => pcm(RATE, i * RATE)),
+    ],
+  ])("splits and paces %s within the limits", async (_, chunks) => {
+    const { socket, result, audio, ends } = await upload(chunks);
+    // Before any timer fires, only two seconds have been sent.
+    expect(audio().reduce((n, m) => n + m.bytes.length, 0)).toBe(4 * RATE);
+    await vi.advanceTimersByTimeAsync(20000);
+    const sent = audio();
+    expect(Math.max(...sent.map((m) => m.bytes.length))).toBeLessThanOrEqual(
+      2 * RATE,
+    );
+    expect(Buffer.concat(sent.map((m) => m.bytes))).toEqual(
+      Buffer.from(littleEndian(chunks)),
+    );
+    // Audio sent by each send never runs more than two seconds ahead of the
+    // time elapsed since the first one.
+    let audioMs = 0;
+    for (const message of sent) {
+      audioMs += (message.bytes.length / 2 / RATE) * 1000;
+      expect(audioMs - message.at).toBeLessThanOrEqual(2000);
+    }
+    expect(sent.at(-1)!.at).toBeGreaterThanOrEqual(8000);
+    expect(ends()).toHaveLength(1);
+    expect(socket.sent.at(-1)).toBe('{"type":"stream.end"}');
+    socket.message({ type: "session.completed", reason: "end_of_stream" });
+    expect((await result).error).toBeNull();
+  });
+
+  it("adds no delay to a producer that keeps to the audio's pace", async () => {
+    async function* microphone() {
+      for (let i = 0; i < 50; i++) {
+        await new Promise((r) => setTimeout(r, 100));
+        yield pcm(RATE / 10, i);
+      }
+    }
+    const { audio, ends } = await upload(microphone());
+    await vi.advanceTimersByTimeAsync(5000);
+    const sent = audio();
+    expect(sent).toHaveLength(50);
+    sent.forEach((message, i) => expect(message.at).toBe((i + 1) * 100));
+    expect(ends()).toHaveLength(1);
+  });
+
+  it.each([[[]], [[new Int16Array(0)]]])(
+    "ends an empty input with stream.end alone",
+    async (chunks) => {
+      const { socket, audio, ends } = await upload(chunks);
+      expect(audio()).toEqual([]);
+      expect(ends()).toHaveLength(1);
+      expect(socket.sent).toHaveLength(3);
+    },
+  );
+
+  it("stops sending and stops the producer when the stream ends while waiting", async () => {
+    let stopped = false;
+    async function* recorded() {
+      try {
+        yield pcm(10 * RATE);
+        yield pcm(RATE);
+      } finally {
+        stopped = true;
+      }
+    }
+    const { socket, result, audio, ends } = await upload(recorded());
+    await vi.advanceTimersByTimeAsync(1500);
+    const before = socket.sent.length;
+    socket.message({ type: "transcript.final", speaker: "a", text: "kept" });
+    socket.emit("close");
+    await vi.advanceTimersByTimeAsync(20000);
+    expect(socket.sent).toHaveLength(before);
+    expect(audio().length).toBeLessThan(10);
+    expect(ends()).toHaveLength(0);
+    expect(stopped).toBe(true);
+    const output = await result;
+    expect(output.error).toBe("Stream closed before completion.");
+    expect(output.transcripts.get("a")!.text).toBe("kept");
+  });
+
+  it("disposes the stream and reports an input that is not PCM", async () => {
+    const { socket, result, ends } = await upload([pcm(RATE), [1, 2]]);
+    const output = await result;
+    expect(output.error).toBe("Could not finish sending PCM audio.");
+    expect(ends()).toHaveLength(0);
+    expect(socket.close).toHaveBeenCalledTimes(1);
+  });
 });

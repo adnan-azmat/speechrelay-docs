@@ -73,7 +73,7 @@ export const QUICKSTART: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "For a browser app that already captures 16 kHz mono PCM, this helper runs the stream, applies partials and reports errors. It does not capture or convert audio. Call it with your stream URL, key and chunks, and check `error` before treating the result as complete:",
+      text: "For a browser app that already has 16 kHz mono PCM, live or recorded, this helper runs the stream, applies partials and reports errors. It does not capture or convert audio. Pass chunks of any length as an array or async iterable: it sends at most one second per message and stays no more than two seconds ahead of the audio's own duration, inside the [Limits](/limits). Check `error` before treating the result as complete:",
     },
     {
       kind: "code",
@@ -88,7 +88,7 @@ export const QUICKSTART: DocPage = {
     },
     {
       kind: "paragraph",
-      text: "For finer control, `createSpeechRelayStream` returns `ready`, `sendAudio(Int16Array)`, `finish()` and `dispose()`; await `ready` before sending. `onTranscript` receives `{speaker, text, final, incomplete}`, which are helper fields, not wire fields: `incomplete` marks a missed partial until the final text arrives. The helper does not retry.",
+      text: "For finer control, `createSpeechRelayStream` returns `ready`, `sendAudio(Int16Array)`, `finish()` and `dispose()`; await `ready` before sending. `sendAudio` sends one message of at most 32000 samples (2 seconds) and throws above that; it does not pace, so send audio at the rate it was recorded. `onTranscript` receives `{speaker, text, final, incomplete}`, which are helper fields, not wire fields: `incomplete` marks a missed partial until the final text arrives. The helper does not retry.",
     },
     {
       kind: "paragraph",
