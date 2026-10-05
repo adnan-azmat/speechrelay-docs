@@ -104,9 +104,15 @@ that carries over, and it is binding. `tests/content-policy.test.tsx` fails the
 build if rendered copy matches a forbidden pattern — do not weaken that test to
 make copy pass; fix the copy.
 
-**No analytics, no trackers, no third-party scripts, no external network calls
-of any kind.** No `<script src>`, no CDN stylesheets, no fetched fonts, no
-remote images, no `next/font/google`, no `next/script` with an external source.
+**No trackers, no third-party scripts, no external network calls of any kind,
+and no analytics but one.** No `<script src>`, no CDN stylesheets, no fetched
+fonts, no remote images, no `next/font/google`, no `next/script`. The one
+exception is cookieless page-view counting from Vercel Web Analytics (owner,
+2026-10-04, #313): the vendored `src/design/site-analytics.tsx` loads
+`/_vercel/insights/script.js` from this origin, sends page views only, and
+drops query strings and fragments before anything is recorded. No custom
+events, no analytics package, and nothing else may add a script;
+`tests/content-policy.test.tsx` fails if any other module does.
 A page load must not touch anything but the origin that served it. Links to our
 own sibling sites are allowed; the content-policy test asserts the origin of
 every absolute URL.
@@ -117,8 +123,9 @@ every absolute URL.
    comparison, no testimonial, ever, in page copy, metadata, or any asset.
 2. **No invented protocol.** Every route, message type, field, event, limit and
    code on this site must be traceable to `dicon_serve/docs/API.md`.
-3. **No third-party anything.** No analytics, trackers, external scripts, fonts,
-   images, or network calls of any kind.
+3. **No third-party anything.** No trackers, external scripts, fonts, images,
+   or network calls of any kind, and no analytics beyond the same-origin page
+   views above.
 4. **Every dependency pinned to an exact version, `pnpm-lock.yaml` committed.**
    No `^`/`~` ranges, and no new dependency without a reason that survives
    review — no MDX toolchain, no docs framework, no highlighting library. Never

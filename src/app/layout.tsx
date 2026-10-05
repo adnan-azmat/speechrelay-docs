@@ -4,6 +4,7 @@ import { DocsNav } from "@/components/docs-nav";
 import { DOCS_ORIGIN } from "@/lib/nav";
 import { SITE_TITLE } from "@/lib/page-title";
 import { AccountSignIn, SiteFooter, SiteHeader } from "@/design/site-chrome";
+import { SiteAnalytics } from "@/design/site-analytics";
 import { LEGAL_LINKS, siteHref } from "@/design/sites";
 import "@/design/tokens.css";
 import "@/design/base.css";
@@ -45,6 +46,7 @@ export default function RootLayout({
           <div className="docs-article">{children}</div>
         </main>
         <SiteFooter current="docs" legalLinks={LEGAL_LINKS} />
+        <SiteAnalytics />
       </body>
     </html>
   );
