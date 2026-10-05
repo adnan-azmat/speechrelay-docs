@@ -147,7 +147,7 @@ export function Article({ page, path }: { page: DocPage; path: string }) {
         />
       ) : null}
       <h1>{page.title}</h1>
-      <p>{page.lede}</p>
+      <p>{rich(page.lede)}</p>
       {headings.length > CONTENTS_HEADING_THRESHOLD ? (
         <Contents headings={headings} />
       ) : null}

@@ -2,7 +2,7 @@ import { describe, expect, it } from "vitest";
 import { renderToStaticMarkup } from "react-dom/server";
 import { Article } from "@/components/article";
 import { CodeBlockView, copyText, overflows } from "@/components/code-block";
-import type { Block, DocPage } from "@/lib/content";
+import { DOC_PAGES, type Block, type DocPage } from "@/lib/content";
 import { NAV_ITEMS } from "@/lib/nav";
 
 function page(blocks: readonly Block[]): DocPage {
@@ -148,5 +148,19 @@ describe("copy control (#180)", () => {
     const result = await copyText("session.create", undefined);
     expect(result.tone).toBe("danger");
     expect(result.text).toContain("select the code");
+  });
+});
+
+describe("page ledes (#317)", () => {
+  it("renders inline code in every lede, never a backtick", () => {
+    for (const [route, doc] of Object.entries(DOC_PAGES)) {
+      const html = renderToStaticMarkup(<Article page={doc} path={route} />);
+      const lede = /<\/h1><p>(.*?)<\/p>/s.exec(html)?.[1];
+      expect(lede, `${route} lede`).toBeDefined();
+      expect(lede, `${route} lede`).not.toContain("`");
+      if (route === "/streaming") {
+        expect(lede).toContain("receive on <code>/v1/stream</code>,");
+      }
+    }
   });
 });
